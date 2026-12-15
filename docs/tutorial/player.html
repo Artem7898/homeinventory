@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeInventory · Video guide</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box }
+:root { color: #0a3936; background: #f4f5ed; font: 16px/1.5 system-ui, sans-serif }
+body { margin: auto; max-width: 1580px; padding: clamp(14px,3vw,44px) }
+header, .brand, .controls, .languages, .row { display: flex; align-items: center }
+header, .controls { justify-content: space-between; gap: 12px; flex-wrap: wrap }
+header { margin-bottom: clamp(16px, 3vw, 38px) }
+h1 { font-size: 1.36rem; letter-spacing: -.04em; margin: 0; line-height: 1.25 }
+.brand { gap: 12px }
+.brand svg { width: 46px }
+.brand small { color: #45645c }
+button { font: inherit; font-weight: 600; background: transparent; color: inherit; border: 0; cursor: pointer }
+button:focus-visible, video:focus-visible { outline: 3px solid #e99326; outline-offset: 3px }
+button:disabled { cursor: default }
+button[aria-pressed] { padding: 9px 17px; border-radius: 30px; font-size: .91rem }
+button[aria-pressed]:enabled:hover { text-decoration: underline }
+button[aria-pressed=true] { background: #0a3936; color: white }
+.languages { border-radius: 30px; border: 1px solid #b6c9be; padding: 4px }
+main { display: grid; grid-template-columns: minmax(0,1fr) clamp(290px,25vw,355px); gap: clamp(16px,2vw,32px) }
+.screen { width: 100%; position: relative; display: grid; background: #0a3936; color: white; border-radius: 18px; overflow: hidden; aspect-ratio: 16/9 }
+video { width: 100%; height: 100%; position: absolute; inset: 0; background: black }
+#intro { line-height: 1.4; align-self: center; text-align: center; padding: 15px }
+#intro h2 { font-size: clamp(1.28rem, 2.6vw, 2.6rem); margin: 0; letter-spacing: -.035em }
+#intro p { color: #cfebdf; margin: 10px auto 22px; max-width: 34em }
+#choose { border-radius: 11px; padding: 12px 22px; background: #ffce75; color: #173531 }
+#choose:hover { background: #ffdf9e }
+.controls { margin-top: 12px; font-size: .95rem; padding-left: 2px }
+#cc { background: #e4e9de }
+#cc:disabled { opacity: .65 }
+#cc[aria-pressed=true] { background: #b4e8d2; color: #0a3936 }
+#notice { margin: 12px 0; color: #834109 }
+nav { background: #fff; border: 1px solid #dce3d7; border-radius: 18px; padding: 10px }
+nav h2 { font-size: 1.08rem; margin: 8px 12px 12px }
+#list { max-height: min(72vh, 37vw); overflow-y: auto }
+.row { text-align: left; width: 100%; padding: 13px 12px; gap: 12px; border-radius: 10px; font-size: .92rem }
+.row span { flex: 1 }
+.row small { font-weight: 450; color: #48655e; font-variant-numeric: tabular-nums }
+.row:enabled:hover { background: #ebf5f0 }
+.row[aria-current=true] { background: #caf1dd }
+.row:focus-visible { outline-offset: -3px }
+@media (max-width: 960px) {
+  main { grid-template-columns: minmax(0,1fr) }
+  #list { max-height: none }
+}
+@media (max-width: 580px) {
+  .screen { min-height: 210px }
+  .controls { font-size: .84rem }
+  button[aria-pressed] { padding: 10px 14px }
+  #intro p { font-size: .88rem; margin-bottom: 14px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#0a3936"/><path fill="#beefd9" d="M11 11h11v11H11zM11 26h11v11H11zM26 26h11v11H26z"/><path fill="#ffce75" d="M26 11h11v11H26z"/></svg>
+    <div><h1>HomeInventory</h1><small data-ru="Видеоруководство">Video guide</small></div>
+  </div>
+  <div class="languages" role="group" aria-label="Language / Язык">
+    <button id="en" lang="en" aria-pressed="true">English</button>
+    <button id="ru" lang="ru" aria-pressed="false">Русский</button>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="screen">
+      <video hidden controls playsinline preload="auto" aria-label="HomeInventory"></video>
+      <div id="intro">
+        <h2 data-ru="Откройте видео">Open the tutorial</h2>
+        <p data-ru="Выберите homeinventory.mp4 на устройстве. Файл останется у вас.">Choose homeinventory.mp4 on your device. The file stays on your device.</p>
+        <button id="choose" data-ru="Выбрать файл MP4">Choose MP4 file</button>
+        <input id="file" type="file" accept="video/mp4,.mp4" hidden>
+      </div>
+    </div>
+    <div class="controls">
+      <strong id="current"></strong>
+      <button id="cc" disabled aria-pressed="false" data-ru="Субтитры">Captions</button>
+    </div>
+    <p role="status" id="notice" hidden data-ru="Не удалось воспроизвести файл. Выберите исходный homeinventory.mp4 или откройте его в VLC и выберите «Аудио → Аудиодорожка».">Could not play this file. Choose the original homeinventory.mp4 or open it in VLC and select Audio → Audio Track.</p>
+  </section>
+  <nav aria-labelledby="chapters">
+    <h2 id="chapters" data-ru="Главы">Chapters</h2>
+    <div id="list"></div>
+  </nav>
+</main>
+<script>
+'use strict';
+const TIMELINE = [
+  {
+    "start": 0.0,
+    "chapter": "Getting started",
+    "chapterRu": "С чего начать"
+  },
+  {
+    "start": 39.042,
+    "chapter": "People & roles",
+    "chapterRu": "Участники и роли"
+  },
+  {
+    "start": 68.5,
+    "chapter": "Places & containers",
+    "chapterRu": "Места и контейнеры"
+  },
+  {
+    "start": 114.958,
+    "chapter": "Catalog your gear",
+    "chapterRu": "Карточка вещи"
+  },
+  {
+    "start": 172.583,
+    "chapter": "Search & move",
+    "chapterRu": "Поиск и перемещение"
+  },
+  {
+    "start": 209.292,
+    "chapter": "Labels & scanning",
+    "chapterRu": "Этикетки и сканер"
+  },
+  {
+    "start": 251.625,
+    "chapter": "Loans & returns",
+    "chapterRu": "Выдача и возврат"
+  },
+  {
+    "start": 279.292,
+    "chapter": "Share with care",
+    "chapterRu": "Публикация и доступ"
+  },
+  {
+    "start": 329.667,
+    "chapter": "Export & import",
+    "chapterRu": "Выгрузка и перенос"
+  }
+];
+const CUES = {
+  en: [
+    [0.292, 3.18, "Where did we put the camera?\nDid Leo bring it back?"],
+    [3.18, 8.075, "Let's use HomeInventory to answer both\nquestions, starting with an empty catalog."],
+    [8.976, 11.752, "Open the address your\nadministrator gave you."],
+    [11.752, 13.905, "You'll need an existing account."],
+    [13.905, 18.487, "Enter your username and password,\nthen click the green Sign in button."],
+    [19.506, 21.27, "The interface is in Russian."],
+    [21.27, 23.76, "Follow the orange\npointer for each control."],
+    [23.76, 27.858, "First, click Create workspace\nto start a private catalog."],
+    [28.79, 31.652, "We'll call ours Family\nand keep the Home option."],
+    [31.652, 34.321, "You can also choose\nWorkshop or Community."],
+    [34.321, 37.392, "Click Create workspace.\nYou're now its owner."],
+    [39.582, 42.099, "Click Members and\naccess at the top right."],
+    [42.099, 44.08, "Type Leo's exact username."],
+    [44.08, 47.494, "This adds an existing account\nwithout sending an email."],
+    [48.84, 52.297, "A viewer can browse the catalog\nand download a spreadsheet."],
+    [52.297, 55.08, "Editors can also change\nitems and record loans."],
+    [55.08, 57.941, "Owners manage access and public listings."],
+    [58.873, 62.682, "Leo just needs to find things,\nso keep Viewer and save."],
+    [62.682, 67.102, "To change his role later, submit\nthe same username with a different role."],
+    [68.79, 72.459, "Go back to Items. Click Add\nlocation below the filters."],
+    [72.459, 74.326, "Enter Studio and save."],
+    [74.326, 76.954, "This is the room where we store our gear."],
+    [77.873, 80.477, "Add another location called Shelf A."],
+    [80.477, 82.63, "Choose Studio as its parent."],
+    [82.63, 86.311, "That way the item page will show\nboth the room and the shelf."],
+    [87.662, 90.734, "Repeat those steps to add\na cabinet in the studio."],
+    [90.734, 92.549, "Now click Add category."],
+    [92.549, 94.364, "Name it Photo and save."],
+    [94.364, 96.958, "A category describes what an item is."],
+    [97.629, 100.889, "A container is something you\ncan move with its contents."],
+    [100.889, 103.617, "Open Containers, click Add container,"],
+    [103.617, 105.819, "and name this box Kit One."],
+    [106.607, 108.78, "Select Shelf A, then save."],
+    [108.78, 110.674, "The new box has its own label."],
+    [110.674, 114.415, "We'll use that label to see what's\ninside without opening the box."],
+    [115.498, 118.016, "On the box page, click Add item."],
+    [118.016, 119.738, "This selects the box for you."],
+    [119.738, 123.384, "Give the camera a name you'll\nremember, like Film camera."],
+    [124.99, 127.335, "Put useful details in the description."],
+    [127.335, 130.349, "I'll note that the spare\nbattery is in the side pocket."],
+    [130.349, 133.945, "Choose a photo, then\nselect the Photo category."],
+    [134.787, 137.423, "Check that Kit One is already selected."],
+    [137.423, 139.111, "Leave the location blank."],
+    [139.111, 143.292, "An item goes either in a container\nor directly in a location."],
+    [144.01, 146.527, "The purchase date and price are optional."],
+    [146.527, 149.111, "Here I'll enter both, then click Save."],
+    [149.111, 152.415, "Now we can see the camera\nand its individual label."],
+    [153.415, 157.224, "Look below the picture.\nStudio, Shelf A, Kit One."],
+    [157.224, 158.86, "That's the route to the camera."],
+    [158.86, 161.562, "Click Edit if the name needs more detail."],
+    [163.248, 166.282, "Let's add the film size\nto the name and save again."],
+    [166.282, 167.918, "The date stays in place."],
+    [167.918, 170.758, "Renaming an item doesn't create a move."],
+    [172.882, 176.983, "I've added a tripod to our kit,\nplus a backpack and a lantern."],
+    [176.983, 179.958, "Back in Items, type\ncamera and click Find."],
+    [179.958, 181.773, "A partial name works too."],
+    [182.458, 187.067, "Reset the search. Choose Kit One\nin the container filter and click Find."],
+    [187.067, 190.159, "We get two results,\nthe camera and the tripod."],
+    [191.082, 193.255, "The whole kit is going into the cabinet."],
+    [193.255, 195.493, "Open Containers, choose Kit One,"],
+    [195.493, 198.911, "and change its location\nto Cabinet. Click Move."],
+    [200.1, 202.703, "Check the movement history\nunder the contents."],
+    [202.703, 204.511, "We moved the box once."],
+    [204.511, 208.697, "Open the camera to verify that\nit now points to the cabinet too."],
+    [209.63, 211.286, "Click Printable labels."],
+    [211.286, 214.645, "Print the sheet and stick\nthe right label on each object."],
+    [214.645, 217.056, "The box label opens its contents."],
+    [217.056, 219.673, "The camera label opens just the camera."],
+    [220.552, 222.552, "Open Scan on your phone."],
+    [222.552, 226.341, "On a secure site, tap Start\ncamera and grant permission."],
+    [226.341, 230.248, "Use the same site address that\nwas used to create the labels."],
+    [231.139, 233.398, "No camera? Pick the label type,"],
+    [233.398, 237.445, "enter the eight characters printed\nunder the code, and click Open."],
+    [237.445, 239.514, "Here we get the camera page."],
+    [240.457, 243.405, "You can also download\nthe camera's QR image."],
+    [243.405, 245.385, "In Scan, choose that file."],
+    [245.385, 247.28, "The browser reads it locally."],
+    [247.28, 250.569, "Viewing the item still\nrequires workspace access."],
+    [252.165, 254.338, "Leo wants the camera for the weekend."],
+    [254.338, 257.352, "Under the photo, select\nLeo as the borrower."],
+    [257.352, 260.491, "Set a return date if you\nknow it, then click Lend."],
+    [261.64, 264.933, "The item now shows who\nhas it and when it's due."],
+    [264.933, 267.602, "The cabinet is still\nits storage location."],
+    [267.602, 269.969, "Check the loan before\nyou go looking there."],
+    [271.003, 274.382, "When Leo hands the camera\nback, click Mark returned."],
+    [274.382, 276.104, "The loan form reappears."],
+    [276.104, 278.591, "You can now lend\nthe camera to someone else."],
+    [279.832, 284.071, "Want to show someone the camera\nwithout adding them to your workspace?"],
+    [284.071, 288.189, "As the owner, write a separate\npublic title and description."],
+    [290.29, 293.152, "Leave out private details\nlike your address."],
+    [293.152, 295.735, "Enable the public link, save the listing,"],
+    [295.735, 297.992, "and open the link below the form."],
+    [299.577, 302.008, "Here's the link in a signed out browser."],
+    [302.008, 304.678, "Anyone with the link can\nread these two fields."],
+    [304.678, 308.856, "The photo, price, note and\nstorage location stay private."],
+    [310.082, 314.838, "To take the card down, go back to the item,\nclear the checkbox and save again."],
+    [314.838, 318.356, "Refresh the public page.\nIt's no longer available."],
+    [319.591, 323.113, "If Leo leaves the group,\nopen Members and access."],
+    [323.113, 326.443, "Click Revoke access next\nto his name and confirm."],
+    [326.443, 329.272, "This removes his membership\nin this workspace."],
+    [330.207, 333.93, "Back in Items, any member\ncan download a spreadsheet."],
+    [333.93, 338.408, "Even with a filter on, the file includes\nevery item in the active workspace."],
+    [338.408, 339.885, "Keep it private."],
+    [341.203, 346.128, "To transfer the catalog with its photos,\nuse the owner's Catalog archive link."],
+    [346.128, 348.027, "Save the ZIP somewhere private."],
+    [348.027, 352.958, "For a full backup, ask your administrator\nto copy the database and media together."],
+    [353.658, 355.4, "Open Import catalog."],
+    [355.4, 357.897, "Choose the ZIP and click Check archive."],
+    [357.897, 360.136, "Compare the preview with the original."],
+    [360.136, 362.944, "We expect four items and one box."],
+    [363.8, 366.834, "Confirm within ten minutes\nin the same session."],
+    [366.834, 370.106, "The first import creates\na new private workspace."],
+    [370.106, 374.126, "Members, loans, history and\npublic listings stay behind."],
+    [375.248, 378.196, "Open Workspaces to switch\nbetween catalogs."],
+    [378.196, 380.091, "The copy needs new labels."],
+    [380.091, 385.451, "Importing the exact same file again opens\nyour previous copy if you still own it."],
+    [387.748, 389.921, "Now try it with one box at home."],
+    [389.921, 394.227, "Add two items, move the box,\nthen find one item by its label."],
+    [394.227, 397.11, "On a shared device,\nsign out when you're done."]
+  ],
+  ru: [
+    [0.293, 1.953, "Где лежит фотоаппарат?"],
+    [1.953, 5.782, "И вернул ли его Лео?\nНайдём ответы в HomeInventory."],
+    [5.782, 8.074, "Начнём с пустого каталога."],
+    [8.751, 11.55, "Откройте адрес, который\nвам дал администратор."],
+    [11.55, 14.63, "Попросите его заранее\nсоздать учётную запись."],
+    [14.63, 18.825, "Введите имя пользователя\nи пароль, затем нажмите «Войти»."],
+    [19.505, 22.96, "На экране оранжевый указатель\nвыделяет нужные кнопки."],
+    [22.96, 27.86, "Нажмите «Создать пространство», чтобы\nзавести отдельный закрытый каталог."],
+    [28.532, 32.12, "Назовём наше пространство\n«Семья» и оставим вариант «Дом»."],
+    [32.12, 35.049, "Для других задач есть\nмастерская и сообщество."],
+    [35.049, 36.777, "Создайте пространство."],
+    [36.777, 38.674, "Теперь вы его владелец."],
+    [39.325, 41.899, "Справа вверху откройте\n«Участники и доступ»."],
+    [41.899, 44.19, "Введите точное имя пользователя Лео."],
+    [44.19, 45.955, "У него уже есть аккаунт."],
+    [45.955, 48.171, "Приглашение по почте не придёт."],
+    [48.836, 52.064, "Наблюдатель может просматривать\nкаталог и скачивать таблицу."],
+    [52.064, 54.959, "Редактор также меняет\nвещи и оформляет выдачи."],
+    [54.959, 57.946, "Владелец управляет\nдоступом и публикациями."],
+    [58.624, 60.673, "Лео нужно только находить вещи."],
+    [60.673, 63.302, "Оставим роль наблюдателя\nи сохраним доступ."],
+    [63.302, 68.118, "Чтобы сменить роль, введите то же имя,\nвыберите новую роль и сохраните."],
+    [68.783, 70.581, "Вернитесь в раздел «Вещи»."],
+    [70.581, 72.926, "Под фильтрами нажмите «Добавить место»."],
+    [72.926, 74.856, "Укажите студию и сохраните."],
+    [74.856, 76.964, "Здесь мы храним оборудование."],
+    [77.615, 80.677, "Добавьте ещё одно место.\nНазовём его «Полка А»."],
+    [80.677, 83.306, "Выберите студию как родительское место."],
+    [83.306, 87.007, "Тогда в карточке вещи будут\nвидны и комната, и полка."],
+    [87.657, 90.007, "Тем же способом добавьте шкаф в студии."],
+    [90.007, 91.793, "Нажмите «Добавить категорию»."],
+    [91.793, 93.657, "Введите «Фото» и сохраните."],
+    [93.657, 96.965, "Категория помогает\nобъединить похожие вещи."],
+    [97.624, 100.508, "Контейнер можно перемещать\nвместе с содержимым."],
+    [100.508, 105.827, "Откройте «Контейнеры», нажмите «Добавить\nконтейнер» и назовите коробку «Набор один»."],
+    [106.498, 108.583, "Выберите полку А и сохраните."],
+    [108.583, 110.837, "У коробки появилась своя этикетка."],
+    [110.837, 114.579, "С ней мы сможем узнать, что внутри,\nдаже не открывая коробку."],
+    [115.248, 117.822, "В карточке коробки\nнажмите «Добавить вещь»."],
+    [117.822, 120.001, "Коробка подставится автоматически."],
+    [120.001, 124.204, "Дайте вещи понятное название,\nнапример «Плёночный фотоаппарат»."],
+    [124.867, 127.328, "В описании оставьте полезную заметку."],
+    [127.328, 130.821, "Укажем, что запасная батарейка\nлежит в боковом кармане."],
+    [130.821, 134.13, "Прикрепите снимок\nи выберите категорию «Фото»."],
+    [134.779, 137.156, "Проверьте, что выбрана коробка с набором."],
+    [137.156, 138.905, "Поле места оставьте пустым."],
+    [138.905, 143.304, "Вещь можно положить либо в контейнер,\nлибо прямо в место хранения."],
+    [143.955, 146.379, "Дату покупки и цену можно пропустить."],
+    [146.379, 149.346, "Для примера заполним оба\nполя и нажмём «Сохранить»."],
+    [149.346, 152.498, "Теперь видны фотоаппарат\nи его личная этикетка."],
+    [153.156, 154.754, "Посмотрите под фотографией."],
+    [154.754, 156.97, "Студия, полка А, набор один."],
+    [156.97, 159.223, "По этому пути легко найти камеру."],
+    [159.223, 162.341, "Чтобы уточнить название,\nнажмите «Изменить»."],
+    [162.992, 166.092, "Добавим в название размер\nплёнки и снова сохраним."],
+    [166.092, 168.157, "Дата покупки осталась на месте."],
+    [168.157, 172.213, "При смене названия в истории\nне появится лишнего перемещения."],
+    [172.877, 174.786, "В коробке теперь есть и штатив."],
+    [174.786, 177.392, "В каталоге появились рюкзак и фонарь."],
+    [177.392, 181.781, "В разделе «Вещи» введите часть\nназвания камеры и нажмите «Найти»."],
+    [182.454, 187.16, "Сбросьте поиск. В фильтре по коробке\nвыберите наш набор и нажмите «Найти»."],
+    [187.16, 190.166, "Остались две вещи, фотоаппарат и штатив."],
+    [190.829, 192.652, "Переложим весь набор в шкаф."],
+    [192.652, 195.356, "Откройте «Контейнеры»,\nвыберите нашу коробку."],
+    [195.356, 199.291, "В поле нового места укажите\nшкаф и нажмите «Переместить»."],
+    [199.956, 202.83, "Под списком вещей проверьте\nисторию перемещений."],
+    [202.83, 204.708, "Мы переместили только коробку."],
+    [204.708, 208.913, "Откройте фотоаппарат и убедитесь,\nчто теперь он тоже в шкафу."],
+    [209.588, 211.486, "Нажмите «Печатные этикетки»."],
+    [211.486, 214.866, "Распечатайте лист и наклейте\nэтикетки на нужные предметы."],
+    [214.866, 219.735, "Код коробки откроет её содержимое,\nа код камеры откроет её карточку."],
+    [220.415, 222.35, "На телефоне откройте «Сканировать»."],
+    [222.35, 226.632, "На защищённом сайте нажмите\n«Включить камеру» и разрешите доступ."],
+    [226.632, 230.454, "Адрес сайта должен совпадать\nс адресом на этикетке."],
+    [231.114, 233.801, "Камера недоступна? Выберите тип этикетки,"],
+    [233.801, 237.069, "введите восемь символов\nпод кодом и нажмите «Открыть»."],
+    [237.069, 239.55, "Вот наша карточка фотоаппарата."],
+    [240.202, 242.475, "Ещё можно скачать изображение кода."],
+    [242.475, 244.654, "В сканере выберите этот файл."],
+    [244.654, 247.208, "Браузер прочитает его на устройстве."],
+    [247.208, 251.252, "Чтобы увидеть вещь, всё равно\nнужен доступ к пространству."],
+    [251.903, 254.064, "Лео просит фотоаппарат на выходные."],
+    [254.064, 257.181, "Под фотографией выберите\nЛео в поле «Кому выдать»."],
+    [257.181, 260.888, "При желании укажите срок\nи нажмите «Выдать участнику»."],
+    [261.546, 265.285, "Теперь в карточке видно, у кого\nвещь и когда её ждут обратно."],
+    [265.285, 267.163, "Шкаф остался местом хранения."],
+    [267.163, 270.11, "Прежде чем искать там\nкамеру, проверьте выдачу."],
+    [270.784, 274.034, "Когда Лео вернёт фотоаппарат,\nнажмите «Отметить возврат»."],
+    [274.034, 276.025, "Снова появится форма выдачи."],
+    [276.025, 278.92, "Теперь можно передать\nкамеру другому участнику."],
+    [279.586, 282.611, "Хотите показать камеру\nчеловеку вне пространства?"],
+    [282.611, 285.841, "Как владелец откройте раздел\n«Поделиться описанием»."],
+    [285.841, 289.363, "Введите отдельное публичное\nназвание и описание."],
+    [290.038, 293.401, "Не указывайте личные данные,\nнапример домашний адрес."],
+    [293.401, 298.706, "Разрешите просмотр по ссылке, сохраните\nпубликацию и откройте ссылку под формой."],
+    [299.378, 301.877, "Вот ссылка в браузере\nбез входа в аккаунт."],
+    [301.877, 304.882, "Любой, у кого она есть,\nпрочитает эти два поля."],
+    [304.882, 309.154, "Фотография, цена, заметка и место\nхранения остались закрыты."],
+    [309.827, 312.89, "Чтобы снять карточку\nс публикации, вернитесь к вещи."],
+    [312.89, 315.256, "Снимите галочку и снова сохраните."],
+    [315.256, 317.209, "Обновите публичную страницу."],
+    [317.209, 318.918, "Теперь она недоступна."],
+    [319.585, 322.765, "Если Лео покинет группу,\nоткройте «Участники и доступ»."],
+    [322.765, 326.528, "Нажмите «Отозвать доступ» рядом\nс его именем и подтвердите."],
+    [326.528, 329.281, "Лео потеряет доступ к этому пространству."],
+    [329.949, 333.574, "В разделе «Вещи» любой\nучастник может скачать таблицу."],
+    [333.574, 338.231, "Даже при включённом фильтре в файл\nпопадут все вещи активного пространства."],
+    [338.231, 340.549, "Храните его в надёжном месте."],
+    [341.206, 345.797, "Для переноса каталога с фотографиями\nвладелец выбирает «Архив каталога»."],
+    [345.797, 348.265, "Сохраните архив в защищённом месте."],
+    [348.265, 352.955, "Для полной копии администратор\nдолжен сохранить и базу, и файлы."],
+    [353.622, 355.257, "Откройте «Импорт каталога»."],
+    [355.257, 357.999, "Выберите архив и нажмите\n«Проверить архив»."],
+    [357.999, 360.253, "Сверьте данные с исходным каталогом."],
+    [360.253, 362.997, "У нас четыре вещи и одна коробка."],
+    [363.668, 366.956, "Подтвердите импорт в том же\nсеансе в течение десяти минут."],
+    [366.956, 370.261, "Первая загрузка создаёт\nновое закрытое пространство."],
+    [370.261, 374.324, "Участники, выдачи, история\nи публикации не переносятся."],
+    [374.999, 378.512, "В разделе «Пространства» можно\nпереключаться между каталогами."],
+    [378.512, 380.653, "Для копии нужны новые этикетки."],
+    [380.653, 382.869, "Если вы по-прежнему её владелец,"],
+    [382.869, 386.827, "повторная загрузка того же файла\nоткроет существующую копию."],
+    [387.493, 389.428, "Попробуйте с одной коробкой дома."],
+    [389.428, 394.273, "Добавьте две вещи, переместите коробку\nи найдите одну из вещей по этикетке."],
+    [394.273, 397.67, "На общем устройстве\nне забудьте выйти из аккаунта."]
+  ]
+};
+const $ = id => document.getElementById(id);
+const video = document.querySelector('video');
+const chapters = TIMELINE;
+const labels = [...document.querySelectorAll('[data-ru]')];
+labels.forEach(el => el.dataset.en = el.textContent);
+let lang = 'en', urls, active = -1;
+const title = c => lang === 'en' ? c.chapter : c.chapterRu;
+const clock = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+const toggle = (button,on) => button.setAttribute('aria-pressed',String(on));
+
+// Browsers without audioTracks can still play a view of the file containing
+// just the selected narration. Only the fast-start MP4 header needs a copy.
+async function audioViews(file) {
+  const data = new DataView(await file.slice(0, 16 * 1024 * 1024).arrayBuffer());
+  const tag = p => String.fromCharCode(...new Uint8Array(data.buffer, p, 4));
+  function children(parent, name) {
+    const matches = [];
+    for (let p = parent.start; p + 8 <= parent.end;) {
+      const size = data.getUint32(p);
+      if (size < 8 || p + size > parent.end) break;
+      if (tag(p+4) === name) matches.push({start:p+8, end:p+size});
+      p += size;
+    }
+    return matches;
+  }
+  const [moov] = children({start:0, end:data.byteLength}, 'moov');
+  if (!moov) throw Error('Missing fast-start MP4 header');
+  const audio = [];
+  // An equal-size "free" box keeps all original offsets into media intact.
+  const omit = track => data.setUint32(track.start-4, 0x66726565);
+  for (const track of children(moov, 'trak')) {
+    const [media] = children(track, 'mdia');
+    const [handler] = children(media, 'hdlr');
+    const kind = tag(handler.start+8);
+    if (kind === 'soun') {
+      const [header] = children(track, 'tkhd');
+      data.setUint8(header.start+3, data.getUint8(header.start+3) | 1);
+      audio.push(track);
+    } else if (kind === 'sbtl' || kind === 'subt') omit(track); // use the timed captions below
+  }
+  if (audio.length !== 2) throw Error('Expected the bilingual tutorial');
+  function view(excluded) {
+    omit(excluded);
+    const blob = new Blob([data.buffer.slice(0, moov.end), file.slice(moov.end)], {type:'video/mp4'});
+    data.setUint32(excluded.start-4, 0x7472616b); // restore "trak"
+    return URL.createObjectURL(blob);
+  }
+  return {en:view(audio[1]), ru:view(audio[0])};
+}
+
+const rows = chapters.map((chapter,i) => {
+  const button = document.createElement('button');
+  button.className = 'row';
+  button.disabled = true;
+  button.innerHTML = '<small></small><span></span><small></small>';
+  button.firstChild.textContent = String(i+1).padStart(2,'0');
+  button.lastChild.textContent = clock(chapter.start);
+  button.onclick = () => {
+    video.currentTime = chapter.start;
+    video.play().catch(() => {});
+  };
+  $('list').append(button);
+  return button;
+});
+
+function highlight() {
+  let i = 0;
+  while (i+1 < chapters.length && chapters[i+1].start <= video.currentTime + 0.05) i++;
+  if (!rows[i] || i === active) return;
+  if (rows[active]) rows[active].removeAttribute('aria-current');
+  rows[i].setAttribute('aria-current', 'true');
+  $('current').textContent = clock(chapters[i].start) + ' · ' + title(chapters[i]);
+  active = i;
+  const list = $('list'), row = rows[i].getBoundingClientRect(), panel = list.getBoundingClientRect();
+  if (row.bottom > panel.bottom) list.scrollTop += row.bottom - panel.bottom;
+  if (row.top < panel.top) list.scrollTop -= panel.top - row.top;
+}
+video.ontimeupdate = highlight;
+
+function captions() {
+  const show = $('cc').getAttribute('aria-pressed') === 'true';
+  const old = video.querySelector('track');
+  if (old) {
+    URL.revokeObjectURL(old.src);
+    old.remove();
+  }
+  const stamp = t => new Date(Math.round(t*1000)).toISOString().slice(11,23);
+  const vtt = CUES[lang].map(([start,end,text]) => stamp(start)+' --> '+stamp(end)+'\n'+text).join('\n\n');
+  const track = document.createElement('track');
+  track.kind = 'captions';
+  track.srclang = lang;
+  track.label = $(lang).textContent;
+  track.src = URL.createObjectURL(new Blob(['WEBVTT\n\n',vtt,'\n'],{type:'text/vtt'}));
+  video.append(track);
+  track.track.mode = show ? 'showing' : 'disabled';
+}
+$('cc').onclick = () => {
+  const track = video.querySelector('track').track;
+  track.mode = track.mode === 'showing' ? 'disabled' : 'showing';
+};
+video.textTracks.onchange = () => toggle($('cc'), video.querySelector('track')?.track.mode === 'showing');
+
+function select(next, start = video.currentTime, resume = !video.paused) {
+  lang = document.documentElement.lang = next;
+  labels.forEach(el => el.textContent = el.dataset[lang]);
+  document.title = 'HomeInventory · ' + labels[0].textContent;
+  toggle($('en'), lang === 'en');
+  toggle($('ru'), lang === 'ru');
+  rows.forEach((row,i) => {
+    row.children[1].textContent = title(chapters[i]);
+    row.disabled = !urls;
+  });
+  active = -1;
+  highlight();
+  if (!urls) return;
+  video.onloadedmetadata = () => {
+    video.currentTime = start;
+    highlight();
+  };
+  video.src = urls[lang];
+  captions();
+  if (resume) video.play().catch(() => {});
+}
+for (const code of ['en','ru']) $(code).onclick = () => {
+  if (code !== lang) select(code);
+};
+select('en');
+
+function release(views) {
+  if (views) Object.values(views).forEach(url => URL.revokeObjectURL(url));
+}
+function failed() {
+  release(urls);
+  urls = null;
+  video.hidden = true;
+  $('intro').hidden = false;
+  $('cc').disabled = true;
+  rows.forEach(row => row.disabled = true);
+  $('notice').hidden = false;
+}
+video.onerror = failed;
+
+let request = 0;
+async function openVideo(source) {
+  const id = ++request;
+  try {
+    const file = await source;
+    if (id !== request) return;
+    const next = await audioViews(file);
+    if (id !== request) return release(next);
+    release(urls);
+    urls = next;
+    $('notice').hidden = true;
+    $('intro').hidden = true;
+    video.hidden = false;
+    $('cc').disabled = !TIMELINE.length;
+    select(lang, 0, false);
+  } catch {
+    if (id === request) failed();
+  }
+}
+$('choose').onclick = () => $('file').click();
+$('file').onchange = () => {
+  const file = $('file').files[0];
+  if (file) openVideo(file);
+  $('file').value = '';
+};
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  openVideo(fetch('homeinventory.mp4').then(r => {
+    if (!r.ok) throw Error('Video unavailable');
+    return r.blob();
+  }));
+}
+</script>
+</body>
+</html>

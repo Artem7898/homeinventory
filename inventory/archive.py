@@ -15,6 +15,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
 from django.template.defaultfilters import filesizeformat
+from django.utils.translation import gettext as _
 
 MAX_RECORDS = 10000
 PHOTO_NAME = re.compile(r"photos/[0-9a-f-]{36}\.(?:jpg|png)\Z")
@@ -22,13 +23,15 @@ PHOTO_NAME = re.compile(r"photos/[0-9a-f-]{36}\.(?:jpg|png)\Z")
 
 def check_archive_size(size):
     if size > settings.ARCHIVE_MAX_BYTES:
-        raise ValidationError(f"Архив больше {filesizeformat(settings.ARCHIVE_MAX_BYTES)}.")
+        raise ValidationError(
+            _("The archive exceeds %(maximum)s.") % {"maximum": filesizeformat(settings.ARCHIVE_MAX_BYTES)}
+        )
 
 
 def _rows(manifest, key):
     rows = manifest.get(key)
     if not isinstance(rows, list) or len(rows) > MAX_RECORDS:
-        raise ValidationError(f"Недопустимый раздел архива: {key}.")
+        raise ValidationError(_("Invalid archive section “%(section)s”.") % {"section": key})
     seen = set()
     for row in rows:
         if (
@@ -37,16 +40,16 @@ def _rows(manifest, key):
             or not row["id"].strip()
             or row["id"] in seen
         ):
-            raise ValidationError(f"Повторяющийся или неверный идентификатор: {key}.")
+            raise ValidationError(_("Duplicate or invalid ID in “%(section)s”.") % {"section": key})
         seen.add(row["id"])
         if (
             not isinstance(row.get("name"), str)
             or not row["name"].strip()
             or len(row["name"]) > (200 if key in {"items", "containers"} else 100)
         ):
-            raise ValidationError("Проверьте названия записей архива.")
+            raise ValidationError(_("Check the record names in the archive."))
         if not isinstance(row.get("description", ""), str) or len(row.get("description", "")) > 100000:
-            raise ValidationError("Недопустимое описание.")
+            raise ValidationError(_("Invalid description."))
     return rows
 
 
@@ -59,26 +62,26 @@ def inspect_archive(data):
         zf = zipfile.ZipFile(io.BytesIO(data))
         infos = zf.infolist()
         if len(infos) > settings.ARCHIVE_MAX_FILES or len({x.filename for x in infos}) != len(infos):
-            raise ValidationError("Слишком много файлов или повторяющиеся имена.")
+            raise ValidationError(_("The archive contains too many files or duplicate filenames."))
         if sum(x.file_size for x in infos) > settings.ARCHIVE_MAX_EXPANDED_BYTES:
             maximum = filesizeformat(settings.ARCHIVE_MAX_EXPANDED_BYTES)
-            raise ValidationError(f"Распакованный архив превышает {maximum}.")
+            raise ValidationError(_("The uncompressed archive exceeds %(maximum)s.") % {"maximum": maximum})
         for info in infos:
             if info.flag_bits & 1 or stat.S_ISLNK(info.external_attr >> 16):
-                raise ValidationError("Зашифрованные файлы и ссылки запрещены.")
+                raise ValidationError(_("Encrypted files and links are not allowed."))
             if info.filename != "manifest.json" and not PHOTO_NAME.fullmatch(info.filename):
-                raise ValidationError("Недопустимый путь в архиве.")
+                raise ValidationError(_("Invalid path in the archive."))
             if (
                 info.file_size > settings.ARCHIVE_MAX_BYTES
                 or info.file_size > max(1, info.compress_size) * 200
             ):
-                raise ValidationError("Недопустимая степень сжатия.")
+                raise ValidationError(_("Invalid compression ratio."))
         manifest_info = zf.getinfo("manifest.json")
         if manifest_info.file_size > 8 * 1024 * 1024:
-            raise ValidationError("Описание архива слишком велико.")
+            raise ValidationError(_("The archive manifest is too large."))
         manifest = json.loads(zf.read("manifest.json"))
         if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
-            raise ValidationError("Неподдерживаемая версия архива.")
+            raise ValidationError(_("Unsupported archive version."))
         space = manifest.get("workspace", {})
         if (
             not isinstance(space, dict)
@@ -86,24 +89,24 @@ def inspect_archive(data):
             or not space["name"].strip()
             or len(space["name"]) > 160
         ):
-            raise ValidationError("Нет названия пространства.")
+            raise ValidationError(_("The workspace name is missing or invalid."))
         if space.get("kind") not in {"home", "workshop", "community"}:
-            raise ValidationError("Неизвестный тип пространства.")
+            raise ValidationError(_("Unknown workspace type."))
         rows = {key: _rows(manifest, key) for key in ("categories", "locations", "containers", "items")}
         ids = {key: {r["id"] for r in value} for key, value in rows.items()}
         for row in rows["categories"]:
             if not isinstance(row.get("icon", ""), str) or len(row.get("icon", "")) > 50:
-                raise ValidationError("Неверное обозначение категории.")
+                raise ValidationError(_("Invalid category icon."))
         price_field = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0, required=False)
         date_field = forms.DateField(required=False, input_formats=["%Y-%m-%d"])
         for row in rows["items"]:
             if row.get("price") is not None and not isinstance(row["price"], str):
-                raise ValidationError("Неверный формат цены.")
+                raise ValidationError(_("Invalid price format."))
             price = price_field.clean(row.get("price"))
             row["price"] = str(price) if price is not None else None
             value = row.get("purchase_date")
             if value is not None and not isinstance(value, str):
-                raise ValidationError("Неверная дата покупки.")
+                raise ValidationError(_("Invalid purchase date."))
             date = date_field.clean(value)
             row["purchase_date"] = date.isoformat() if date is not None else None
         refs = {
@@ -116,15 +119,15 @@ def inspect_archive(data):
                 for field, target in fields.items():
                     ref = row.get(field)
                     if ref is not None and (not isinstance(ref, str) or ref not in ids[target]):
-                        raise ValidationError("В архиве есть ссылка на отсутствующую запись.")
+                        raise ValidationError(_("The archive refers to a missing record."))
                 if key == "items" and row.get("location") and row.get("container"):
-                    raise ValidationError("Вещь не может одновременно быть в коробке и напрямую в комнате.")
+                    raise ValidationError(_("An item cannot be assigned to both a container and a location."))
         parents = {r["id"]: r.get("parent") for r in rows["locations"]}
         for node in parents:
             chain = set()
             while node is not None:
                 if node in chain or len(chain) >= Location.MAX_DEPTH:
-                    raise ValidationError("Цикл или слишком глубокая иерархия мест.")
+                    raise ValidationError(_("The location hierarchy contains a cycle or is too deep."))
                 chain.add(node)
                 node = parents[node]
         files = {}
@@ -138,19 +141,19 @@ def inspect_archive(data):
                 or not isinstance(photo.get("path"), str)
                 or not PHOTO_NAME.fullmatch(photo["path"])
             ):
-                raise ValidationError("Неверное описание фотографии.")
+                raise ValidationError(_("Invalid photo metadata."))
             if photo["path"] in used:
-                raise ValidationError("Повтор фотографии в архиве.")
+                raise ValidationError(_("Duplicate photo in the archive."))
             used.add(photo["path"])
             content = zf.read(photo["path"])
             if hashlib.sha256(content).hexdigest() != photo.get("sha256"):
-                raise ValidationError("Контрольная сумма фотографии не совпадает.")
+                raise ValidationError(_("The photo checksum does not match."))
             # The same upload validation/re-encoding contract as ordinary forms.
             from inventory.forms import clean_photo
 
             files[row["id"]] = clean_photo(ContentFile(content, name=photo["path"].split("/")[-1]))
         if used != {x.filename for x in infos if x.filename != "manifest.json"}:
-            raise ValidationError("В архиве есть неописанные файлы.")
+            raise ValidationError(_("The archive contains files missing from its manifest."))
         return manifest, files
     except ValidationError:
         raise
@@ -164,7 +167,7 @@ def inspect_archive(data):
         RuntimeError,
         RecursionError,
     ) as exc:
-        raise ValidationError("Повреждённый или неподдерживаемый архив.") from exc
+        raise ValidationError(_("The archive is damaged or unsupported.")) from exc
 
 
 def export_workspace(workspace):
@@ -218,8 +221,8 @@ def export_workspace(workspace):
                 total += len(content)
                 if total > settings.ARCHIVE_MAX_BYTES:
                     raise ValidationError(
-                        f"Фотографии превышают лимит веб-архива {filesizeformat(settings.ARCHIVE_MAX_BYTES)}. "
-                        "Используйте серверную резервную копию."
+                        _("The photos exceed the %(maximum)s catalog archive limit. Use a server backup.")
+                        % {"maximum": filesizeformat(settings.ARCHIVE_MAX_BYTES)}
                     )
                 # Export refuses stale/missing/unvalidated image paths instead of silently dropping data.
                 from inventory.forms import clean_photo
@@ -232,7 +235,7 @@ def export_workspace(workspace):
                 row["photo"] = {"path": path, "sha256": hashlib.sha256(content).hexdigest()}
             data["items"].append(row)
             if len(data["items"]) > MAX_RECORDS:
-                raise ValidationError("Слишком много записей для веб-архива.")
+                raise ValidationError(_("Too many records for a catalog archive."))
         zf.writestr("manifest.json", json.dumps(data, ensure_ascii=False))
     result = target.getvalue()
     inspect_archive(result)
@@ -251,7 +254,7 @@ def import_workspace(data, *, user):
     existing = Workspace.objects.filter(import_key=key).first()
     if existing:
         if not Membership.objects.filter(workspace=existing, user=user, role="owner").exists():
-            raise ValidationError("Ранее импортированный архив больше не доступен.")
+            raise ValidationError(_("The previously imported archive is no longer available."))
         return existing, False
     saved_files = []
     try:

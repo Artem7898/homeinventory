@@ -1,28 +1,29 @@
 {% extends 'inventory/base.html' %}
-{% block title %}Импорт каталога — HomeInventory{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Import catalog" %} — HomeInventory{% endblock %}
 {% block content %}
 <div class="page-heading">
     <div>
-        <h1>Импорт каталога</h1>
-        <p class="muted">При первом импорте вы станете владельцем нового приватного пространства. Повторная загрузка того же файла откроет ранее импортированное пространство. Существующие вещи не изменятся.</p>
-        <p>В ZIP входят каталог и фотографии. Участники, выдачи, история перемещений и публикации не переносятся. Для новой копии напечатайте новые этикетки.</p>
+        <h1>{% translate "Import catalog" %}</h1>
+        <p class="muted">{% translate "The first time you import this file, you become the owner of a new private workspace. Uploading the same file again opens the previously imported workspace. Existing items stay unchanged." %}</p>
+        <p>{% translate "The ZIP contains the catalog and photos. Members, loans, movement history and public listings stay in the original workspace. Print new labels for the imported copy." %}</p>
     </div>
 </div>
 {% if preview %}
 <section class="panel form-panel">
-    <h2>Проверьте содержимое</h2>
+    <h2>{% translate "Review the contents" %}</h2>
     <dl class="metadata">
-        <dt>Пространство</dt><dd>{{ preview.name }}</dd>
-        <dt>Категории</dt><dd>{{ preview.categories }}</dd>
-        <dt>Места</dt><dd>{{ preview.locations }}</dd>
-        <dt>Контейнеры</dt><dd>{{ preview.containers }}</dd>
-        <dt>Вещи</dt><dd>{{ preview.items }}</dd>
+        <dt>{% translate "Workspace" %}</dt><dd>{{ preview.name }}</dd>
+        <dt>{% translate "Categories" %}</dt><dd>{{ preview.categories }}</dd>
+        <dt>{% translate "Locations" %}</dt><dd>{{ preview.locations }}</dd>
+        <dt>{% translate "Containers" %}</dt><dd>{{ preview.containers }}</dd>
+        <dt>{% translate "Items" %}</dt><dd>{{ preview.items }}</dd>
     </dl>
     <form method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="confirm">
         <input type="hidden" name="token" value="{{ token }}">
-        <button class="button" type="submit">Подтвердить импорт</button>
+        <button class="button" type="submit">{% translate "Confirm import" %}</button>
     </form>
 </section>
 {% else %}
@@ -30,7 +31,7 @@
     {% csrf_token %}
     <input type="hidden" name="action" value="preview">
     {% include 'inventory/includes/fields.html' %}
-    <button class="button" type="submit">Проверить архив</button>
+    <button class="button" type="submit">{% translate "Check archive" %}</button>
 </form>
 {% endif %}
 {% endblock %}

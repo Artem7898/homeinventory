@@ -76,14 +76,14 @@
         const path = safeDestination(decoded, kind);
         if (!path) {
             if (lastRejected !== decoded) {
-                announce("Этот код не является этикеткой с этого сайта. Проверьте адрес или введите код этикетки вручную.", true);
+                announce(gettext("This code does not match a label on this site. Check the address or enter the label code manually."), true);
                 lastRejected = decoded;
             }
             return;
         }
         navigating = true;
         controls();
-        announce("Код распознан. Открываем карточку…");
+        announce(gettext("Code recognized. Opening details…"));
         await stopCamera();
         window.location.assign(path);
     }
@@ -91,12 +91,12 @@
     startButton.addEventListener("click", async () => {
         if (running || starting || navigating) return;
         if (!window.isSecureContext) {
-            announce("Для камеры нужен защищённый адрес HTTPS. Можно загрузить снимок кода или ввести его вручную.", true);
+            announce(gettext("The camera requires HTTPS. You can choose a QR code image or enter the code manually."), true);
             return;
         }
         starting = true;
         controls();
-        announce("Разрешите доступ к камере, затем наведите её на этикетку.");
+        announce(gettext("Allow camera access, then point your camera at the label."));
         try {
             await getScanner().start(
                 {facingMode: "environment"},
@@ -105,9 +105,9 @@
                 () => { /* Unreadable video frames are expected while aiming. */ }
             );
             running = true;
-            announce("Камера работает. Наведите её на QR-код.");
+            announce(gettext("Camera is on. Point it at a QR code."));
         } catch (_) {
-            announce("Не удалось включить камеру. Проверьте разрешение браузера или загрузите снимок QR-кода.", true);
+            announce(gettext("Could not start the camera. Check your browser permissions or choose a QR code image."), true);
         } finally {
             starting = false;
             controls();
@@ -117,24 +117,59 @@
 
     stopButton.addEventListener("click", async () => {
         await stopCamera();
-        announce("Камера выключена.");
+        announce(gettext("Camera is off."));
     });
+
+    async function readLabel(file) {
+        const reader = getScanner();
+        try {
+            return await reader.scanFile(file, true);
+        } catch (error) {
+            // Some valid labels have patterns the decoder misses in one orientation.
+            // Retry locally with a bounded, rotated copy. Leave the original file intact.
+            if (!window.createImageBitmap) throw error;
+            const bitmap = await createImageBitmap(file);
+            const canvas = document.createElement("canvas");
+            try {
+                // A slight tilt changes which rows the decoder samples for the finder patterns.
+                const angle = Math.PI / 18;
+                const cos = Math.cos(angle), sin = Math.sin(angle);
+                const width = bitmap.width * cos + bitmap.height * sin;
+                const height = bitmap.height * cos + bitmap.width * sin;
+                const scale = Math.min(1, 1600 / Math.max(width, height));
+                canvas.width = Math.ceil(width * scale);
+                canvas.height = Math.ceil(height * scale);
+                const context = canvas.getContext("2d");
+                context.fillStyle = "white";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.translate(canvas.width / 2, canvas.height / 2);
+                context.rotate(angle);
+                context.scale(scale, scale);
+                context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+            } finally {
+                bitmap.close();
+            }
+            const blob = await new Promise(resolve => canvas.toBlob(resolve));
+            if (!blob) throw error;
+            return reader.scanFile(new File([blob], "label.png", {type: "image/png"}), true);
+        }
+    }
 
     if (fileInput) fileInput.addEventListener("change", async () => {
         const file = fileInput.files && fileInput.files[0];
         if (!file || navigating) return;
         if (file.size > 10 * 1024 * 1024) {
-            announce("Выберите изображение размером не более 10 МБ.", true);
+            announce(gettext("Choose an image no larger than 10 MB."), true);
             fileInput.value = "";
             return;
         }
         await stopCamera();
-        announce("Читаем код на изображении…");
+        announce(gettext("Reading the QR code from the image…"));
         try {
-            const decoded = await getScanner().scanFile(file, true);
+            const decoded = await readLabel(file);
             await openCode(decoded);
         } catch (_) {
-            announce("Не удалось прочитать QR-код. Попробуйте более чёткий снимок или введите код вручную.", true);
+            announce(gettext("Could not read the QR code. Try a clearer image or enter the code manually."), true);
         } finally {
             fileInput.value = "";
             controls();

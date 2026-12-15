@@ -12,6 +12,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.utils.translation import gettext as _
 
 from ..backup import BACKUP_KIND, MAX_MANIFEST_BYTES, MAX_MEMBERS
 
@@ -24,17 +25,19 @@ def _media_files(media):
         raise exc
 
     # Unlike rglob(), walk lets us fail the backup on unreadable directories.
-    for directory, _, filenames in media.walk(on_error=on_error):
+    for directory, _subdirs, filenames in media.walk(on_error=on_error):
         for filename in sorted(filenames):
             path = directory / filename
             name = "media/" + path.relative_to(media).as_posix()
             if not stat.S_ISREG(path.lstat().st_mode) or "\\" in name:
-                raise CommandError(f"Неподдерживаемый файл или ссылка в media: {name}")
+                raise CommandError(_("Unsupported file or link in media “%(name)s”.") % {"name": name})
             yield path, name
 
 
 class Command(BaseCommand):
-    help = "Создать резервную копию SQLite и media после остановки записывающих процессов."
+    @property
+    def help(self):
+        return _("Back up SQLite and media after stopping all processes that write data.")
 
     def add_arguments(self, parser):
         parser.add_argument("--output", required=True)
@@ -43,15 +46,19 @@ class Command(BaseCommand):
         db = settings.DATABASES["default"]
         if db["ENGINE"] != "django.db.backends.sqlite3" or db["NAME"] == ":memory:":
             raise CommandError(
-                "Команда поддерживает файловую SQLite. Для PostgreSQL используйте pg_dump и копию MEDIA_ROOT в режиме обслуживания."
+                _(
+                    "This command requires a file-based SQLite database. For PostgreSQL, run pg_dump and copy MEDIA_ROOT in maintenance mode."
+                )
             )
         source = Path(db["NAME"]).resolve()
         target = Path(options["output"]).resolve()
         media = Path(settings.MEDIA_ROOT).resolve()
         if not source.is_file():
-            raise CommandError("Файл базы данных отсутствует.")
+            raise CommandError(_("Database file not found."))
         if target == source or target.is_relative_to(media):
-            raise CommandError("Архив должен находиться вне базы данных и media.")
+            raise CommandError(
+                _("Store the archive separately from the database and outside the media directory.")
+            )
         owned = False
         try:
             fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -67,7 +74,7 @@ class Command(BaseCommand):
                 for entry in _media_files(media):
                     entries.append(entry)
                     if len(entries) + 1 > MAX_MEMBERS:  # Include backup.json.
-                        raise CommandError("Слишком много файлов для восстановления из ZIP.")
+                        raise CommandError(_("Too many files to restore from a ZIP archive."))
                 manifest = {"schema_version": 1, "kind": BACKUP_KIND, "files": {}}
                 with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as zf:
                     for path, name in entries:
@@ -81,11 +88,11 @@ class Command(BaseCommand):
                         manifest["files"][name] = {"sha256": digest.hexdigest(), "size": size}
                     metadata = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
                     if len(metadata) > MAX_MANIFEST_BYTES:
-                        raise CommandError("Описание файлов слишком велико для восстановления из ZIP.")
+                        raise CommandError(_("The file manifest is too large to restore from a ZIP archive."))
                     zf.writestr("backup.json", metadata)
             self.stdout.write(
                 self.style.SUCCESS(
-                    "Резервная копия создана. Храните её как секрет: она содержит учётные записи и личные файлы."
+                    _("Backup created. Keep it private because it contains user accounts and personal files.")
                 )
             )
         except (OSError, sqlite3.Error, zipfile.BadZipFile, ValueError, RuntimeError, CommandError) as exc:

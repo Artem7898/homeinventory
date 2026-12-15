@@ -1,42 +1,43 @@
 {% extends 'inventory/base.html' %}
-{% block title %}Вещи — HomeInventory{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Items" %} — HomeInventory{% endblock %}
 {% block content %}
 <div class="page-heading">
-    <div><p class="eyebrow">Всё на своём месте</p><h1>Ваши вещи</h1><p class="muted">Найдите нужное и посмотрите, где оно хранится.</p></div>
-    {% if can_edit %}<a class="button" href="{% url 'inventory:item-create' %}">Добавить вещь</a>{% endif %}
+    <div><p class="eyebrow">{% translate "Everything in its place" %}</p><h1>{% translate "Your items" %}</h1><p class="muted">{% translate "Find an item and see where it is stored." %}</p></div>
+    {% if can_edit %}<a class="button" href="{% url 'inventory:item-create' %}">{% translate "Add item" %}</a>{% endif %}
 </div>
 {% if workspace %}
-<form method="get" class="panel filters" role="search" aria-label="Поиск вещей">
+<form method="get" class="panel filters" role="search" aria-label="{% translate "Search items" %}">
     {% if filter_form %}{% include 'inventory/includes/fields.html' with form=filter_form %}{% else %}
-    <div class="field search-field"><label for="inventory-search">Что найти?</label><input id="inventory-search" name="q" type="search" value="{{ query|default:'' }}" placeholder="Например, паспорт или дрель" maxlength="200"></div>
-    <div class="field"><label for="filter-category">Категория</label><select id="filter-category" name="category"><option value="">Все категории</option>{% for category in categories %}<option value="{{ category.pk }}"{% if request.GET.category == category.pk|stringformat:'s' %} selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="filter-location">Место</label><select id="filter-location" name="location"><option value="">Все места</option>{% for location in locations %}<option value="{{ location.pk }}"{% if request.GET.location == location.pk|stringformat:'s' %} selected{% endif %}>{{ location.name }}</option>{% endfor %}</select></div>
+    <div class="field search-field"><label for="inventory-search">{% translate "What are you looking for?" %}</label><input id="inventory-search" name="q" type="search" value="{{ query|default:'' }}" placeholder="{% translate "For example, a passport or a drill" %}" maxlength="200"></div>
+    <div class="field"><label for="filter-category">{% translate "Category" %}</label><select id="filter-category" name="category"><option value="">{% translate "All categories" %}</option>{% for category in categories %}<option value="{{ category.pk }}"{% if request.GET.category == category.pk|stringformat:'s' %} selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="filter-location">{% translate "Location" %}</label><select id="filter-location" name="location"><option value="">{% translate "All locations" %}</option>{% for location in locations %}<option value="{{ location.pk }}"{% if request.GET.location == location.pk|stringformat:'s' %} selected{% endif %}>{{ location.name }}</option>{% endfor %}</select></div>
     {% endif %}
-    <div class="filter-actions"><button class="button" type="submit">Найти</button><a class="button button-quiet" href="{% url 'inventory:item-list' %}">Сбросить</a></div>
+    <div class="filter-actions"><button class="button" type="submit">{% translate "Find" %}</button><a class="button button-quiet" href="{% url 'inventory:item-list' %}">{% translate "Reset" %}</a></div>
 </form>
-<div class="toolbar" aria-label="Действия с каталогом">
-    <a href="{% url 'inventory:labels' %}">Печатные этикетки</a>
-    <a href="{% url 'inventory:export-csv' %}">Скачать все вещи в CSV</a>
-    {% if can_manage %}<a href="{% url 'archives:export' workspace.pk %}">Архив каталога</a>{% endif %}
+<div class="toolbar" aria-label="{% translate "Catalog actions" %}">
+    <a href="{% url 'inventory:labels' %}">{% translate "Printable labels" %}</a>
+    <a href="{% url 'inventory:export-csv' %}">{% translate "Download all items as CSV" %}</a>
+    {% if can_manage %}<a href="{% url 'archives:export' workspace.pk %}">{% translate "Catalog archive" %}</a>{% endif %}
     {% if can_edit %}
-        <a href="{% url 'inventory:location-create' %}">Добавить место</a>
-        <a href="{% url 'inventory:category-create' %}">Добавить категорию</a>
+        <a href="{% url 'inventory:location-create' %}">{% translate "Add location" %}</a>
+        <a href="{% url 'inventory:category-create' %}">{% translate "Add category" %}</a>
     {% endif %}
 </div>
 {% if items %}
-<p class="results-count muted">Найдено: {% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ items|length }}{% endif %}</p>
+<p class="results-count muted">{% firstof page_obj.paginator.count items|length as total %}{% blocktranslate with count=total %}Results ({{ count }}){% endblocktranslate %}</p>
 <div class="card-grid">{% for item in items %}{% include 'inventory/includes/item_card.html' %}{% endfor %}</div>
 {% if page_obj.has_other_pages %}
-<nav class="pagination" aria-label="Страницы каталога">
-    {% if page_obj.has_previous %}<a class="button button-secondary" href="{% querystring page=page_obj.previous_page_number %}">Назад</a>{% endif %}
-    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="button button-secondary" href="{% querystring page=page_obj.next_page_number %}">Далее</a>{% endif %}
+<nav class="pagination" aria-label="{% translate "Catalog pages" %}">
+    {% if page_obj.has_previous %}<a class="button button-secondary" href="{% querystring page=page_obj.previous_page_number %}">{% translate "Back" %}</a>{% endif %}
+    <span>{% blocktranslate with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page_obj.has_next %}<a class="button button-secondary" href="{% querystring page=page_obj.next_page_number %}">{% translate "Next" %}</a>{% endif %}
 </nav>
 {% endif %}
 {% else %}
-<section class="empty-state"><span class="empty-mark" aria-hidden="true">▦</span><h2>{% if query or request.GET %}Ничего не найдено{% else %}Порядок начинается с первой вещи{% endif %}</h2><p>{% if query or request.GET %}Попробуйте другое название или сбросьте фильтры.{% else %}Добавьте название, выберите место и при желании прикрепите фото.{% endif %}</p>{% if can_edit %}<a class="button" href="{% url 'inventory:item-create' %}">Добавить вещь</a>{% endif %}</section>
+<section class="empty-state"><span class="empty-mark" aria-hidden="true">▦</span><h2>{% if query or request.GET %}{% translate "No items found" %}{% else %}{% translate "Start with your first item" %}{% endif %}</h2><p>{% if query or request.GET %}{% translate "Try a different name or reset the filters." %}{% else %}{% translate "Enter a name, choose a location and add a photo if you like." %}{% endif %}</p>{% if can_edit %}<a class="button" href="{% url 'inventory:item-create' %}">{% translate "Add item" %}</a>{% endif %}</section>
 {% endif %}
 {% else %}
-<section class="empty-state"><h2>Создайте своё пространство</h2><p>Дом, мастерская или группа — отдельный каталог с доступом только для участников.</p><a class="button" href="{% url 'workspaces:workspace-create' %}">Создать пространство</a></section>
+<section class="empty-state"><h2>{% translate "Create your workspace" %}</h2><p>{% translate "Give your home, workshop or group a separate catalog that only members can access." %}</p><a class="button" href="{% url 'workspaces:workspace-create' %}">{% translate "Create workspace" %}</a></section>
 {% endif %}
 {% endblock %}

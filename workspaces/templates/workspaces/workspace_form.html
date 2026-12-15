@@ -1,5 +1,6 @@
 {% extends 'inventory/base.html' %}
-{% block title %}Новое пространство — HomeInventory{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "New workspace" %} — HomeInventory{% endblock %}
 {% block content %}
-<div class="page-heading"><div><a class="back-link" href="{% url 'workspaces:workspace-list' %}">← Пространства</a><h1>Создать пространство</h1><p class="muted">Сначала вы будете единственным участником. Суперпользователи установки имеют доступ ко всем пространствам.</p></div></div><form method="post" class="panel form-panel">{% csrf_token %}{% include 'inventory/includes/fields.html' %}<div class="form-actions"><button class="button" type="submit">Создать пространство</button><a class="button button-quiet" href="{% url 'workspaces:workspace-list' %}">Отмена</a></div></form>
+<div class="page-heading"><div><a class="back-link" href="{% url 'workspaces:workspace-list' %}">← {% translate "Workspaces" %}</a><h1>{% translate "Create workspace" %}</h1><p class="muted">{% translate "You will be the only member at first. Superusers on this installation can access all workspaces." %}</p></div></div><form method="post" class="panel form-panel">{% csrf_token %}{% include 'inventory/includes/fields.html' %}<div class="form-actions"><button class="button" type="submit">{% translate "Create workspace" %}</button><a class="button button-quiet" href="{% url 'workspaces:workspace-list' %}">{% translate "Cancel" %}</a></div></form>
 {% endblock %}

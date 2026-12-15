@@ -1,3 +1,4 @@
 {% extends 'inventory/base.html' %}
-{% block title %}{{ error_title|default:'Не удалось открыть страницу' }} — HomeInventory{% endblock %}
-{% block content %}<section class="empty-state"><p class="eyebrow">{{ error_code|default:'Ошибка' }}</p><h1>{{ error_title|default:'Не удалось открыть страницу' }}</h1><p>{{ error_message|default:'Попробуйте ещё раз или вернитесь в каталог.' }}</p>{% if error_details %}<p class="muted">{{ error_details }}</p>{% endif %}<a class="button" href="{% url 'inventory:item-list' %}">В каталог</a></section>{% endblock %}
+{% load i18n %}
+{% block title %}{{ error_title|default:_("Could not open this page") }} — HomeInventory{% endblock %}
+{% block content %}<section class="empty-state"><p class="eyebrow">{{ error_code|default:_("Error") }}</p><h1>{{ error_title|default:_("Could not open this page") }}</h1><p>{{ error_message|default:_("Try again or return to the catalog.") }}</p>{% if error_details %}<p class="muted">{{ error_details }}</p>{% endif %}<a class="button" href="{% url 'inventory:item-list' %}">{% translate "Go to catalog" %}</a></section>{% endblock %}

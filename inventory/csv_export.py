@@ -2,6 +2,7 @@
 import csv
 
 from django.http import HttpResponse
+from django.utils.translation import gettext as _
 
 
 def safe_cell(value):
@@ -21,7 +22,7 @@ def csv_response(queryset, filename="inventory.csv"):
     response["Cache-Control"] = "private, no-store"
     response.write("\ufeff")
     writer = csv.writer(response)
-    writer.writerow(["Название", "Описание", "Категория", "Место", "Коробка", "Цена", "Дата покупки"])
+    writer.writerow([_("Name"), _("Description"), _("Category"), _("Location"), _("Container"), _("Price"), _("Purchase date")])
     queryset = queryset.select_related("category", "location", "container__location")
     for item in queryset.iterator(chunk_size=500):
         location = item.container.location if item.container_id else item.location

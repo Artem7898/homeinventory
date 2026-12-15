@@ -18,6 +18,7 @@ from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext as _
 
 from workspaces.access import accessible_workspaces, active_workspace, can_edit, can_manage
 from .csv_export import csv_response
@@ -52,8 +53,8 @@ def _require_edit(request, workspace):
         raise PermissionDenied
 
 
-def _form_page(request, form, title, workspace, back_url=None, status=200):
-    return render(request, "inventory/form.html", {**navigation(request, workspace), "form": form, "title": title, "back_url": back_url or reverse("inventory:item-list")}, status=status)
+def _form_page(request, form, title, workspace, back_url=None, status=200, *, post_only=False):
+    return render(request, "inventory/form.html", {**navigation(request, workspace), "form": form, "title": title, "back_url": back_url or reverse("inventory:item-list"), "language_next": back_url if post_only else None}, status=status)
 
 
 @login_required
@@ -101,9 +102,9 @@ def item_create(request):
     )
     if request.method == "POST" and form.is_valid():
         item = form.save()
-        messages.success(request, "Вещь добавлена.")
+        messages.success(request, _("Item added."))
         return redirect(item)
-    return _form_page(request, form, "Добавить вещь", workspace, status=400 if request.method == "POST" else 200)
+    return _form_page(request, form, _("Add item"), workspace, status=400 if request.method == "POST" else 200)
 
 
 @login_required
@@ -120,11 +121,11 @@ def item_edit(request, pk):
                 for field in ("name", "description", "photo", "category", "purchase_date", "price"):
                     setattr(updated, field, getattr(desired, field))
                 updated.save()
-            messages.success(request, "Изменения сохранены.")
+            messages.success(request, _("Changes saved."))
             return redirect(updated)
         except ValidationError as exc:
             form.add_error(None, exc)
-    return _form_page(request, form, "Изменить вещь", item.workspace, item.get_absolute_url(), 400 if request.method == "POST" else 200)
+    return _form_page(request, form, _("Edit item"), item.workspace, item.get_absolute_url(), 400 if request.method == "POST" else 200)
 
 
 @login_required
@@ -135,9 +136,9 @@ def item_delete(request, pk):
     try:
         item.delete()
     except ProtectedError:
-        messages.error(request, "У вещи есть история выдач. Сохраните её для учёта.")
+        messages.error(request, _("This item has a loan history and cannot be deleted."))
         return redirect(item)
-    messages.success(request, "Вещь удалена.")
+    messages.success(request, _("Item deleted."))
     return redirect("inventory:item-list")
 
 
@@ -163,7 +164,7 @@ def container_create(request):
     form = ContainerForm(request.POST or None, workspace=workspace)
     if request.method == "POST" and form.is_valid():
         return redirect(form.save())
-    return _form_page(request, form, "Добавить коробку", workspace, status=400 if request.method == "POST" else 200)
+    return _form_page(request, form, _("Add container"), workspace, status=400 if request.method == "POST" else 200)
 
 
 @login_required
@@ -182,7 +183,7 @@ def container_edit(request, pk):
             return redirect(updated)
         except ValidationError as exc:
             form.add_error(None, exc)
-    return _form_page(request, form, "Изменить коробку", container.workspace, container.get_absolute_url(), 400 if request.method == "POST" else 200)
+    return _form_page(request, form, _("Edit container"), container.workspace, container.get_absolute_url(), 400 if request.method == "POST" else 200)
 
 
 @login_required
@@ -194,11 +195,11 @@ def container_move(request, pk):
     if form.is_valid():
         try:
             move_container(container, actor=request.user, location=form.cleaned_data["location"], expected_version=form.cleaned_data["expected_version"])
-            messages.success(request, "Коробка и её содержимое перемещены.")
+            messages.success(request, _("Container and contents moved."))
             return redirect(container)
         except ValidationError as exc:
             form.add_error(None, exc)
-    return _form_page(request, form, "Переместить коробку", container.workspace, container.get_absolute_url(), 400)
+    return _form_page(request, form, _("Move container"), container.workspace, container.get_absolute_url(), 400, post_only=True)
 
 
 def _simple_create(request, form_class, title):
@@ -215,12 +216,12 @@ def _simple_create(request, form_class, title):
 
 @login_required
 def location_create(request):
-    return _simple_create(request, LocationForm, "Добавить место")
+    return _simple_create(request, LocationForm, _("Add location"))
 
 
 @login_required
 def category_create(request):
-    return _simple_create(request, CategoryForm, "Добавить категорию")
+    return _simple_create(request, CategoryForm, _("Add category"))
 
 
 @login_required
@@ -279,11 +280,11 @@ def label_resolve(request):
     code = request.POST.get("code", "").strip().replace("-", "").lower()
     kind = request.POST.get("kind", "item")
     if kind not in {"item", "container"} or not re.fullmatch(r"[0-9a-f]{8,32}", code):
-        return render(request, "inventory/scanner.html", {**navigation(request), "manual_error": "Введите код этикетки: от 8 шестнадцатеричных символов."}, status=400)
+        return render(request, "inventory/scanner.html", {**navigation(request), "language_next": reverse("inventory:scanner"), "manual_error": _("Enter at least 8 hexadecimal characters from the label code.")}, status=400)
     model = Item if kind == "item" else Container
     objects = list(model.objects.filter(workspace__in=accessible_workspaces(request.user)).annotate(code=Replace(Cast("label_id", output_field=CharField()), Value("-"), Value(""))).filter(code__startswith=code)[:2])
     if len(objects) != 1:
-        return render(request, "inventory/scanner.html", {**navigation(request), "manual_error": "Код не найден или неоднозначен. Уточните код и доступ к пространству."}, status=400)
+        return render(request, "inventory/scanner.html", {**navigation(request), "language_next": reverse("inventory:scanner"), "manual_error": _("The code has no match or multiple matches. Check the code and your workspace access.")}, status=400)
     return redirect(objects[0])
 
 
@@ -296,11 +297,11 @@ def loan_checkout(request, pk):
     if form.is_valid():
         try:
             checkout_item(item, actor=request.user, **form.cleaned_data)
-            messages.success(request, "Вещь выдана участнику.")
+            messages.success(request, _("Item lent to a member."))
             return redirect(item)
         except ValidationError as exc:
             form.add_error(None, exc)
-    return _form_page(request, form, "Выдать вещь", item.workspace, item.get_absolute_url(), 400)
+    return _form_page(request, form, _("Lend item"), item.workspace, item.get_absolute_url(), 400, post_only=True)
 
 
 @login_required
@@ -309,7 +310,7 @@ def loan_return(request, pk):
     loan = get_object_or_404(Loan.objects.select_related("item", "workspace").filter(workspace__in=accessible_workspaces(request.user)), pk=pk)
     _require_edit(request, loan.workspace)
     return_loan(loan, actor=request.user)
-    messages.success(request, "Возврат отмечен.")
+    messages.success(request, _("Item marked as returned."))
     return redirect(loan.item)
 
 
@@ -323,9 +324,9 @@ def listing_edit(request, pk):
     form = ListingForm(request.POST, instance=listing)
     if form.is_valid():
         form.save()
-        messages.success(request, "Настройки публикации сохранены.")
+        messages.success(request, _("Public listing settings saved."))
         return redirect(item)
-    return _form_page(request, form, "Публичная карточка", item.workspace, item.get_absolute_url(), 400)
+    return _form_page(request, form, _("Public listing"), item.workspace, item.get_absolute_url(), 400, post_only=True)
 
 
 def public_listing(request, token):
@@ -380,20 +381,20 @@ def health(request):
 
 
 def _error(request, code, title):
-    return render(request, "inventory/error.html", {"error_code": str(code), "error_title": title, "error_message": title, "error_details": "Вернитесь на главную страницу или проверьте доступ."}, status=code)
+    return render(request, "inventory/error.html", {"error_code": str(code), "error_title": title, "error_message": title, "error_details": _("Go back to the home page or check your access.")}, status=code)
 
 
 def page_not_found(request, exception):
-    return _error(request, 404, "Страница не найдена")
+    return _error(request, 404, _("Page not found"))
 
 
 def server_error(request):
-    return _error(request, 500, "Внутренняя ошибка сервера")
+    return _error(request, 500, _("Internal server error"))
 
 
 def bad_request(request, exception):
-    return _error(request, 400, "Неверный запрос")
+    return _error(request, 400, _("Bad request"))
 
 
 def permission_denied(request, exception):
-    return _error(request, 403, "Доступ запрещён")
+    return _error(request, 403, _("Access denied"))

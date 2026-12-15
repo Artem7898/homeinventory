@@ -1,29 +1,36 @@
-{% load static %}
+{% load i18n static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>{% block title %}HomeInventory — вещи на своём месте{% endblock %}</title>
+    <title>{% block title %}HomeInventory — {% translate "Everything in its place" %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'inventory/app.css' %}">
+    <link rel="stylesheet" href="{% static 'inventory/language.css' %}">
     <script src="{% static 'inventory/app.js' %}" defer></script>
     {% block head %}{% endblock %}
 </head>
 <body>
-<a class="skip-link" href="#main">Перейти к содержимому</a>
+<a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
 <header class="site-header">
     <div class="shell header-inner">
         <a class="brand" href="{% url 'inventory:item-list' %}"><span class="brand-mark" aria-hidden="true">▦</span> HomeInventory</a>
         {% if user.is_authenticated %}
-        <nav aria-label="Основная навигация" class="main-nav">
-            <a href="{% url 'inventory:item-list' %}">Вещи</a>
-            <a href="{% url 'inventory:container-list' %}">Контейнеры</a>
-            <a href="{% url 'inventory:scanner' %}">Сканировать</a>
-            <a href="{% url 'workspaces:workspace-list' %}">Пространства</a>
-            <a href="{% url 'archives:import' %}">Импорт каталога</a>
+        <nav aria-label="{% translate "Main navigation" %}" class="main-nav">
+            <a href="{% url 'inventory:item-list' %}">{% translate "Items" %}</a>
+            <a href="{% url 'inventory:container-list' %}">{% translate "Containers" %}</a>
+            <a href="{% url 'inventory:scanner' %}">{% translate "Scan" %}</a>
+            <a href="{% url 'workspaces:workspace-list' %}">{% translate "Workspaces" %}</a>
+            <a href="{% url 'archives:import' %}">{% translate "Import catalog" %}</a>
         </nav>
-        <form action="{% url 'logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="button button-quiet" type="submit">Выйти<span class="sr-only"> из аккаунта {{ user.get_username }}</span></button></form>
+        {% endif %}
+        {% include "includes/language_switch.html" %}
+        {% if user.is_authenticated %}
+        <form action="{% url 'logout' %}" method="post" class="logout-form">
+            {% csrf_token %}
+            <button class="button button-quiet" type="submit" aria-label="{% blocktranslate with username=user.get_username %}Sign out of {{ username }}{% endblocktranslate %}">{% translate "Sign out" %}</button>
+        </form>
         {% endif %}
     </div>
 </header>
@@ -31,13 +38,13 @@
     {% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="notice{% if message.tags %} notice-{{ message.tags }}{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
     {% if workspace %}
     <div class="workspace-bar">
-        <span><span class="muted">Пространство</span> <strong>{{ workspace.name }}</strong></span>
-        {% if can_manage %}<a href="{% url 'workspaces:members' workspace.pk %}">Участники и доступ</a>{% endif %}
+        <span><span class="muted">{% translate "Workspace" %}</span> <strong>{{ workspace.name }}</strong></span>
+        {% if can_manage %}<a href="{% url 'workspaces:members' workspace.pk %}">{% translate "Members and access" %}</a>{% endif %}
     </div>
     {% endif %}
     {% block content %}{% endblock %}
 </main>
-<footer class="site-footer shell"><p>HomeInventory · Найти вещь. Сохранить порядок. Поделиться осознанно.</p></footer>
+<footer class="site-footer shell"><p>HomeInventory · {% translate "Find your things. Stay organized. Share on your terms." %}</p></footer>
 {% block scripts %}{% endblock %}
 </body>
 </html>

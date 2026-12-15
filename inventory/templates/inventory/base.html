@@ -21,7 +21,7 @@
             <a href="{% url 'inventory:container-list' %}">Контейнеры</a>
             <a href="{% url 'inventory:scanner' %}">Сканировать</a>
             <a href="{% url 'workspaces:workspace-list' %}">Пространства</a>
-            <a href="{% url 'archives:import' %}">Восстановить архив</a>
+            <a href="{% url 'archives:import' %}">Импорт каталога</a>
         </nav>
         <form action="{% url 'logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="button button-quiet" type="submit">Выйти<span class="sr-only"> из аккаунта {{ user.get_username }}</span></button></form>
         {% endif %}

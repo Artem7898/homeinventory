@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
+from django.http.request import split_domain_port
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,18 +32,33 @@ if not SECRET_KEY and DEBUG:
 if not DEBUG and (len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 8 or SECRET_KEY.startswith(('django-insecure-', 'development-'))):
     raise ImproperlyConfigured('Production requires a random SECRET_KEY of at least 50 characters.')
 
-PUBLIC_BASE_URL = os.environ.get('PUBLIC_BASE_URL', 'http://localhost:8000' if DEBUG else '').rstrip('/')
-_public_url = urlsplit(PUBLIC_BASE_URL)
-if _public_url.scheme not in {'http', 'https'} or not _public_url.hostname or _public_url.username or _public_url.password or _public_url.path or _public_url.query or _public_url.fragment:
-    raise ImproperlyConfigured('PUBLIC_BASE_URL must be an absolute origin without a path or credentials.')
-if not DEBUG and _public_url.scheme != 'https':
-    raise ImproperlyConfigured('Production PUBLIC_BASE_URL must use HTTPS.')
-ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else _public_url.hostname)
+def origin_host(name, origin):
+    """Validate the same host syntax Django accepts on incoming requests."""
+    try:
+        parsed = urlsplit(origin)
+        host, _ = split_domain_port(parsed.netloc)
+        port = parsed.port
+    except ValueError as exc:
+        raise ImproperlyConfigured(f'Invalid host or port in {name}.') from exc
+    if (
+        parsed.scheme not in ({'http', 'https'} if DEBUG else {'https'})
+        or not host or host.startswith('.') or port == 0
+        or origin != f'{parsed.scheme}://{parsed.netloc}' or parsed.netloc.endswith(':')
+    ):
+        raise ImproperlyConfigured(f'{name} requires an exact origin without a path and HTTPS in production.')
+    return host
+
+
+PUBLIC_BASE_URL = os.environ.get('PUBLIC_BASE_URL', 'http://localhost:8000' if DEBUG else '').removesuffix('/')
+_public_host = origin_host('PUBLIC_BASE_URL', PUBLIC_BASE_URL)
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else _public_host)
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', PUBLIC_BASE_URL)
-if any(host == '*' or host.startswith('.') or '*' in host for host in ALLOWED_HOSTS):
+if any(host.startswith('.') or split_domain_port(host) != (host.lower(), '') for host in ALLOWED_HOSTS):
     raise ImproperlyConfigured('ALLOWED_HOSTS must contain exact hostnames.')
-if any('*' in origin for origin in CSRF_TRUSTED_ORIGINS):
-    raise ImproperlyConfigured('CSRF_TRUSTED_ORIGINS must contain exact origins.')
+if not DEBUG and _public_host not in {host.lower() for host in ALLOWED_HOSTS}:
+    raise ImproperlyConfigured('ALLOWED_HOSTS must include the PUBLIC_BASE_URL host.')
+for _origin in CSRF_TRUSTED_ORIGINS:
+    origin_host('CSRF_TRUSTED_ORIGINS', _origin)
 
 INSTALLED_APPS = [
     'unfold',
@@ -114,7 +130,7 @@ MAX_PHOTO_BYTES = 10 * 1024 * 1024
 MAX_PHOTO_PIXELS = 25_000_000
 ARCHIVE_MAX_BYTES = 25 * 1024 * 1024
 ARCHIVE_MAX_EXPANDED_BYTES = 100 * 1024 * 1024
-ARCHIVE_MAX_FILES = 1000
+ARCHIVE_MAX_FILES = 2000
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

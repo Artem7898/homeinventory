@@ -4,6 +4,8 @@ from workspaces.models import WorkspaceBoundModel
 
 
 class Location(WorkspaceBoundModel):
+    MAX_DEPTH = 30
+
     name = models.CharField('Название', max_length=100)
     description = models.TextField('Описание', blank=True)
     parent = models.ForeignKey('self', on_delete=models.PROTECT, null=True, blank=True, related_name='children', verbose_name='Родительское место')
@@ -15,13 +17,14 @@ class Location(WorkspaceBoundModel):
 
     def clean(self):
         super().clean()
-        seen = {self.pk} if self.pk else set()
+        # The new location counts towards the limit even before its first save.
+        seen = {self.pk}
         node = self.parent if self.parent_id else None
         while node is not None:
             if node.pk in seen:
                 raise ValidationError({'parent': 'Иерархия мест не может содержать циклы.'})
             seen.add(node.pk)
-            if len(seen) > 30:
+            if len(seen) > self.MAX_DEPTH:
                 raise ValidationError({'parent': 'Слишком глубокая иерархия мест.'})
             node = node.parent
 

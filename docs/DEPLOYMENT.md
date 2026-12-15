@@ -1,47 +1,49 @@
-# Развёртывание и обновление
+# Deployment and upgrades
 
-Инструкции относятся к версии после модернизации по аудиту от 12 ноября 2026 года. Реальную доступность внешней PostgreSQL, работу proxy и телефона необходимо проверять в конкретной установке.
+[Русский](DEPLOYMENT-ru.md)
 
-## Модель размещения
+These instructions cover the changes that followed the 12 November 2026 audit. Test connectivity to your external PostgreSQL database, proxy behaviour and phone access in the actual deployment.
 
-Поддерживайте один основной deployment path и постоянные данные отдельно от образа приложения. Веб-процесс запускает Gunicorn; миграции выполняются отдельным release-шагом. `collectstatic` собирает публичные файлы интерфейса. Фотографии пользователей хранятся отдельно и выдаются только после проверки доступа.
+## Deployment model
 
-Для личного размещения допустим SQLite на постоянном диске при подходящей нагрузке. Для нескольких процессов и командного использования предпочтительна PostgreSQL с проверенными миграциями, соединениями и резервированием. Переход на PostgreSQL не делает автоматически правильными права доступа или резервные копии.
+Maintain one primary deployment process and keep persistent data outside the application image. The web process runs Gunicorn. Run migrations as a separate release step. `collectstatic` collects the public interface assets. The application stores user photos separately and serves them only after checking access.
 
-## Обязательная production-конфигурация
+SQLite on a persistent disk works for personal use if it can handle the workload. For multiple processes or teams, prefer PostgreSQL and test migrations, connections and backups. After switching to PostgreSQL, verify access permissions and backups independently.
 
-Начните с `.env.example`. Не коммитьте заполненный файл.
+## Required production configuration
 
-| Переменная | Назначение |
+Start with `.env.example`. Keep the completed file out of Git.
+
+| Variable | Purpose |
 |---|---|
-| `DEBUG` | `False` в production; `True` только в локальной разработке |
-| `SECRET_KEY` | Длинный случайный секрет из защищённых настроек среды |
-| `PUBLIC_BASE_URL` | Канонический HTTPS origin, который будет напечатан в QR |
-| `ALLOWED_HOSTS` | Точные имена хостов через запятую, включая хост из `PUBLIC_BASE_URL`. Без схемы, порта и масок |
-| `CSRF_TRUSTED_ORIGINS` | Доверенные HTTPS-адреса через запятую, без пути, завершающей косой черты, параметров и логина |
-| `MEDIA_ROOT` | Постоянный приватный каталог фотографий/файлов |
-| `SQLITE_PATH` | Путь к постоянному SQLite-файлу, если не используется `DATABASE_URL` |
-| `DATABASE_URL` | Соединение PostgreSQL, если она используется; храните как секрет |
-| `DB_SSLMODE` | Проверка TLS PostgreSQL: production по умолчанию `verify-full`; настройка `disable` допустима только по осознанному решению в защищённой сети |
-| `TRUST_PROXY_HTTPS` | Включать только за единственным доверенным TLS proxy |
+| `DEBUG` | Set to `False` in production. Use `True` only for local development |
+| `SECRET_KEY` | A long random secret from the environment's secure settings |
+| `PUBLIC_BASE_URL` | The canonical HTTPS origin encoded in printed QR labels |
+| `ALLOWED_HOSTS` | Comma-separated exact hostnames, including the host from `PUBLIC_BASE_URL`. Omit schemes, ports and wildcards |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated trusted HTTPS origins. Omit paths, trailing slashes, query parameters and credentials |
+| `MEDIA_ROOT` | A persistent private directory for photos and files |
+| `SQLITE_PATH` | Path to the persistent SQLite file when `DATABASE_URL` is unset |
+| `DATABASE_URL` | PostgreSQL connection URL if using PostgreSQL. Keep it secret |
+| `DB_SSLMODE` | PostgreSQL TLS verification. Production defaults to `verify-full`. Only choose `disable` deliberately on a protected network |
+| `TRUST_PROXY_HTTPS` | Enable only when a single trusted TLS proxy is the sole route to the application |
 
-Вход ограничивается счётчиком неудачных попыток django-axes в БД. В текущей политике учитываются имя пользователя и IP socket peer; forwarded IP-заголовкам приложение по умолчанию не доверяет. За общим proxy нужен дополнительный корректно настроенный edge limiter: общий адрес proxy не равен адресам отдельных клиентов. Для разблокировки доверенный оператор может использовать `python manage.py axes_reset`.
+django-axes tracks failed sign-in attempts in the database to limit retries. The current policy uses the username and the IP address of the socket peer. By default, the application ignores forwarded IP headers. Clients behind a shared proxy appear under the same proxy address, so configure additional rate limiting at the network edge. A trusted operator can reset lockouts with `python manage.py axes_reset`.
 
-Проверяйте дополнительные параметры в текущем `.env.example` и `config/settings.py`: они определяют поддерживаемый синтаксис значений. Не копируйте настройки старой версии с `*.railway.app`, публичным fallback SECRET_KEY и подавленными security checks.
+Check the current `.env.example` and `config/settings.py` for additional settings and supported value formats. Avoid legacy settings that use `*.railway.app`, a publicly known fallback `SECRET_KEY` or silenced security checks.
 
-При `DEBUG=False` нужны случайный `SECRET_KEY` длиной от 50 символов и `PUBLIC_BASE_URL`. Если переменные `ALLOWED_HOSTS` и `CSRF_TRUSTED_ORIGINS` отсутствуют, Django получит хост и адрес из `PUBLIC_BASE_URL`. При копировании `.env.example` замените локальные значения всех трёх адресных настроек. Например, для `https://inventory.example.org:8443` в `ALLOWED_HOSTS` укажите `inventory.example.org`, а в `CSRF_TRUSTED_ORIGINS` сохраните схему и порт. Проверьте эти значения до обновления. Несовместимая конфигурация останавливает запуск.
+With `DEBUG=False`, provide a random `SECRET_KEY` of at least 50 characters and a `PUBLIC_BASE_URL`. If you omit `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`, Django takes the hostname and origin from `PUBLIC_BASE_URL`. If you copy `.env.example`, replace the local values for all three address settings. For example, with `https://inventory.example.org:8443`, set `ALLOWED_HOSTS` to `inventory.example.org` and keep the scheme and port in `CSRF_TRUSTED_ORIGINS`. Verify these values before upgrading. An incompatible configuration prevents startup.
 
-## HTTPS и reverse proxy
+## HTTPS and reverse proxies
 
-Terminate TLS на доверенном proxy или платформе. При передаче forwarded headers убедитесь, что внешний клиент не может подделать их и обойти proxy. Не включайте доверие к произвольному `X-Forwarded-Proto` или `X-Forwarded-For` без соответствующей настройки границы доверия.
+Terminate TLS at a trusted proxy or on the hosting platform. When forwarding headers, ensure that external clients cannot forge them or bypass the proxy. Configure the trust boundary before accepting `X-Forwarded-Proto` or `X-Forwarded-For`.
 
-Проверьте переход HTTP → HTTPS, secure cookies, CSRF при входе, допустимые hosts и работоспособность формы после входа. `SECURE_HSTS_*` имеет смысл только после проверки HTTPS. Для внутренней health/readiness-проверки используйте соответствующий маршрут приложения и конфигурацию платформы.
+Check the HTTP to HTTPS redirect, secure cookies, CSRF protection at sign-in, allowed hosts and form submission after sign-in. Verify HTTPS before relying on `SECURE_HSTS_*`. For internal health and readiness checks, use the application's health endpoint and the platform's probe settings.
 
-Не добавляйте публичный `location /media/ { alias ...; }` к Nginx. Он обходит принадлежность файла пространству. WhiteNoise предназначен для static-файлов, а не для приватного пользовательского media.
+Do not add a public `location /media/ { alias ...; }` block to Nginx. It bypasses the workspace access check for each file. Use WhiteNoise for public static assets only. Keep user media private.
 
-## Docker Compose для локальной проверки
+## Local testing with Docker Compose
 
-`compose.yaml` использует SQLite и постоянный volume `/data`; это локальная конфигурация, не готовое публичное HTTPS-размещение. Сначала подготовьте `.env`, затем:
+`compose.yaml` uses SQLite and a persistent volume at `/data`. This setup is for local testing. A public site requires separate HTTPS configuration. Prepare `.env` and then run these commands.
 
 ```bash
 docker compose build
@@ -50,15 +52,15 @@ docker compose run --rm web python manage.py createsuperuser
 docker compose up -d
 ```
 
-Не удаляйте volume при обычном обновлении. Приложение запускается непривилегированным пользователем. Проверьте права на подключённом каталоге. Для Railway проверьте в журнале платформы, что отдельная команда миграции выполнена на нужной БД. Для SQLite эта команда должна иметь доступ к тому же постоянному диску, что и веб-процесс. При использовании внешней PostgreSQL фотографии по-прежнему требуют постоянного хранилища.
+Keep the volume during routine upgrades. The application runs as an unprivileged user, so check the permissions on the mounted directory. On Railway, check the platform logs to confirm that the separate migration command ran against the intended database. With SQLite, that command needs access to the same persistent disk as the web process. Photos still need persistent storage when you use an external PostgreSQL database.
 
-В Docker используется Python 3.15, в локальном примере и основной матрице CI используется Python 3.14. Встроенная проверка Docker обращается к `/health/` на локальном порту `PORT` (по умолчанию 8000) с заголовком Host из `PUBLIC_BASE_URL`. Маршрут проверяет ответ БД на `SELECT 1`. Применение миграций и запись файлов проверяйте отдельно.
+Docker uses Python 3.15. The local example and the main CI matrix use Python 3.14. Docker's built-in health check requests `/health/` on the local port specified by `PORT` (default 8000), with the Host header derived from `PUBLIC_BASE_URL`. The endpoint checks whether the database responds to `SELECT 1`. Check migrations and file writes separately.
 
-## Первое размещение
+## First deployment
 
-1. Настройте постоянный диск/volume для БД и `MEDIA_ROOT`, HTTPS и секреты.
-2. Установите закреплённые зависимости под Python 3.14 с проверкой хэшей.
-3. Выполните release-команды в каталоге приложения:
+1. Configure persistent storage for the database and `MEDIA_ROOT`, HTTPS and secrets.
+2. Install the pinned dependencies under Python 3.14 with hash verification.
+3. Run the release commands from the application directory.
 
 ```bash
 python manage.py check --deploy
@@ -66,51 +68,51 @@ python manage.py migrate --noinput
 python manage.py collectstatic --noinput
 ```
 
-4. Создайте администратора через `python manage.py createsuperuser`.
-5. Запустите штатную команду Gunicorn из deployment-конфигурации.
-6. Создайте отдельные обычные учётные записи для участников. Staff и superuser не являются повседневными семейными ролями.
-7. Проверьте вход, создание пространства, фотографию с `DEBUG=False`, переход по этикетке с другого устройства, изоляцию второго пространства и резервную копию.
+4. Create an administrator with `python manage.py createsuperuser`.
+5. Start Gunicorn with the command in the deployment configuration.
+6. Create a separate regular account for each member. Reserve staff and superuser privileges for administrative work.
+7. Check sign-in, workspace creation, photo access with `DEBUG=False`, opening a label on another device, isolation of a second workspace and the backup.
 
-Не устанавливайте предсказуемый пароль или общий аккаунт для пользователей. Открытой самостоятельной регистрации в текущем сценарии нет.
+Avoid predictable passwords and shared accounts. The application currently has no public sign-up.
 
-## Безопасное обновление старой установки
+## Upgrading an existing installation safely
 
-До первого `migrate` новой версии:
+Test the upgrade on a copy before running `migrate` on the live installation with the new version.
 
-1. Зафиксируйте текущую версию приложения, Python, конфигурацию и зависимости.
-2. Запланируйте окно обновления и остановите записи. Сохраните согласованную копию SQLite или PostgreSQL и файлов media. Скопируйте конфигурацию в защищённое место, отдельно от публичного репозитория.
-3. Восстановите копию в отдельный каталог/тестовую среду. Выполните миграции и проверки там.
-4. Убедитесь, что старые вещи, связи и файлы сохранились, а данные не стали доступны посторонним.
-5. Только после этого обновляйте рабочую установку. Выполните release-миграции, соберите static и перезапустите веб-процессы.
-6. Проверьте ключевой путь с обычным пользователем и с пользователем другого пространства. Сохраните проверенную копию до окончания периода наблюдения.
+1. Record the current application and Python versions, configuration and dependencies.
+2. Schedule a maintenance window and stop writes. Back up SQLite or PostgreSQL and the corresponding media files together so the copies are consistent. Store a copy of the configuration in a secure location outside the public repository.
+3. Restore the backup to a separate directory or test environment. Run migrations and checks there.
+4. Verify that existing items, relationships and files are intact and that data remains private.
+5. Only then upgrade the live installation. Run the release migrations, collect static assets and restart the web processes.
+6. Test the main workflow with a regular account and an account from another workspace. Keep the verified backup until the monitoring period ends.
 
-Миграция переносит старые вещи, категории и места в закрытое пространство «Импортированные данные». Автоматического владельца по первому найденному пользователю нет. Суперпользователь сначала проверяет содержимое и явно назначает существующего пользователя:
+The migration moves existing items, categories and locations into a private workspace named “Импортированные данные” (“Imported data”). The first user in the database receives no automatic ownership. A superuser should review the contents and explicitly assign an existing user as owner.
 
 ```bash
 python manage.py assign_workspace_owner WORKSPACE_ID USERNAME
 ```
 
-Запускайте management-команды только доверенным оператором с доступом к окружению приложения. Доступ к командной строке и базе уже является административной привилегией.
+Only a trusted operator with access to the application environment should run management commands. Shell and database access already confer administrative privileges.
 
-Rollback к старому коду после миграции схемы может быть небезопасен. Рабочий вариант восстановления — согласованная пара предыдущего кода/конфигурации и проверенной резервной копии; не сбрасывайте рабочую БД командами Git.
+Reverting to older code after a schema migration may be unsafe. For recovery, pair the previous code and configuration with the corresponding verified backup. Never reset a live database with Git commands.
 
-## Резервная копия SQLite и media
+## Backing up SQLite and media
 
-Команда создаёт новую резервную копию и не должна перезаписывать существующий файл:
+The following command creates a new backup and refuses to overwrite an existing file.
 
 ```bash
 python manage.py backup_inventory --output /secure/backups/homeinventory-2026-11-12.zip
 ```
 
-Архив содержит конфиденциальные данные. Храните его вне checkout и публичных каталогов, ограничивайте доступ и передавайте по защищённому каналу. Шифрование диска/внешнего backup storage и политика retention относятся к эксплуатации; сам ZIP не следует считать зашифрованным.
+The archive contains confidential data. Store it outside the checkout and public directories, restrict access and transfer it over a secure channel. Operators are responsible for encrypting disks and external backup storage and for defining a retention policy. Treat the ZIP itself as unencrypted.
 
-Согласованный снимок SQLite не делает одновременные изменения media атомарными с БД. На время полного backup остановите записи/веб-процессы или используйте согласованный snapshot подходящего хранилища. Копия, которую не восстанавливали, не подтверждает восстановимость.
+A consistent SQLite snapshot covers only the database. Concurrent media changes can leave the files out of sync with it. For a full backup, pause writes or stop the web processes, or take a consistent storage snapshot that covers both. Test restoration to confirm that the backup is usable.
 
-Для PostgreSQL используйте поддерживаемый `pg_dump`/managed backup, согласованный с media. Не считайте SQLite-команду заменой резервированию внешней PostgreSQL. Проверяйте совместимость версии `pg_dump`, шифрование и доступность внешнего backup storage.
+For PostgreSQL, use a supported version of `pg_dump` or a managed backup service and coordinate the snapshot with the media backup. The SQLite command covers SQLite installations only. Check `pg_dump` compatibility, encryption and the availability of external backup storage.
 
-## Проверка восстановления
+## Testing a restore
 
-Остановите приложение и восстановите архив в **новый**, несуществующий путь БД и новый, ещё не существующий путь каталога media:
+Stop the application. Restore the archive to **new paths** for the database file and the media directory. Neither path may already exist.
 
 ```bash
 python manage.py restore_inventory \
@@ -119,29 +121,29 @@ python manage.py restore_inventory \
   --media-root /srv/restore-check/media
 ```
 
-Команда проверяет контрольные суммы, пути и целостность SQLite. По умолчанию суммарный распакованный объём ограничен 10 ГиБ. Для большей доверенной копии сначала проверьте свободное место для временных и итоговых файлов, затем задайте лимит в байтах через `--max-bytes`. Каталог media должен содержать обычные файлы без символических ссылок. После восстановления запустите отдельную среду с восстановленными путями, проверьте количество объектов, связи, фотографии и доступ пользователей. Только после проверки меняйте рабочие пути.
+The command verifies checksums, paths and SQLite integrity. The default limit is 10 GiB of uncompressed data in total. For a larger trusted backup, first check that there is enough free space for both temporary and restored files, then set the limit in bytes with `--max-bytes`. The media directory should contain regular files without symbolic links. After the restore, start a separate environment using the restored paths. Verify object counts, relationships, photos and user access before changing the production paths.
 
-Архивная копия установки и пользовательский переносимый архив пространства решают разные задачи: полная копия предназначена оператору; перенос пространства не должен выдавать пользователю чужие данные и права.
+Operators use a full installation backup for recovery. Users can transfer a workspace through a portable archive. This transfer must keep other users' data and permissions private.
 
-## Перенос пространства через интерфейс
+## Transferring a workspace through the interface
 
-Переносимый ZIP сохраняет каталог: категории, места, контейнеры, вещи, цены, даты, описания и фотографии. Это **не полная операционная резервная копия**: пользователи, роли, текущие выдачи и журнал операций не восстанавливаются в независимую копию. Для точного восстановления установки используйте полный backup БД и media.
+A portable ZIP contains the catalogue, including categories, locations, containers, items, prices, dates, descriptions and photos. The independent copy excludes users, roles, active loans and the activity log. For an exact restoration, use a **full backup of the database and media**.
 
-Экспорт ZIP доступен владельцу и суперпользователю. Лимиты по умолчанию составляют 25 МиБ для ZIP, 100 МиБ после распаковки, 2000 файлов с учётом `manifest.json` и 10 000 записей в каждом разделе. Учитывайте размер всей формы при настройке лимита запроса на proxy.
+Workspace owners and superusers can export a ZIP. The default limits are 25 MiB for the ZIP, 100 MiB after decompression, 2,000 files including `manifest.json` and 10,000 records per section. Account for the entire form when setting the proxy's request size limit.
 
-После предпросмотра подтвердите импорт в том же сеансе в течение 10 минут. Первое подтверждение создаёт новое приватное пространство с одним владельцем. Если тот же пользователь повторно загрузит тот же файл, откроется ранее созданное пространство при условии, что пользователь остаётся его владельцем. Изменения в нём сохранятся. Участников нужно назначить вручную.
+Confirm the import in the same session within 10 minutes of the preview. The first confirmation creates a new private workspace with a single owner. If the same user uploads the same file again and still owns the imported workspace, the application reopens it and keeps any changes. Add members manually.
 
-Не открывайте импорт в существующее пространство как способ объединения данных без отдельного правила конфликтов. Проверяйте лимиты, корректность файлов и повторный импорт. Публичная публикация импортированного имущества требует нового явного решения владельца. При копировании пространства идентификаторы этикеток создаются заново: для новой копии нужно перепечатать этикетки. В полном операционном восстановлении исходные идентификаторы сохраняются.
+Before enabling imports into existing workspaces to merge data, define how to resolve conflicts. Test limits, file validity and repeated imports. The owner must explicitly decide whether to publish imported items. Copying a workspace generates new label IDs, so print fresh labels for the copy. A full installation restore preserves the original IDs.
 
-## Что проверить после каждого релиза
+## Checks after each release
 
-- Анонимный запрос не получает частные данные, CSV или media.
-- Наблюдатель не изменяет и не удаляет записи; внешний workspace недоступен по прямому URL и подставленным ID.
-- Фото и QR работают с `DEBUG=False`, после restart и после нового deployment.
-- QR содержит правильный HTTPS origin; существующая физическая этикетка остаётся пригодной.
-- Кириллический поиск, фильтры и пагинация работают на выбранной СУБД.
-- Выдача одного предмета не допускает две активные записи; возврат повторяется безопасно.
-- Отзыв публикации закрывает публичную карточку и не раскрывает личные поля.
-- Получен и восстановлен свежий backup; срок хранения и доступ к нему соответствуют ожиданиям владельца.
+- Anonymous requests cannot retrieve private data, CSV exports or media.
+- Viewers cannot change or delete records. Direct URLs and substituted IDs cannot grant access to another workspace.
+- Photos and QR codes work with `DEBUG=False`, after a restart and after redeployment.
+- QR codes contain the correct HTTPS origin, and an existing printed label still works.
+- Cyrillic search, filters and pagination work on the selected database.
+- Each item can have only one active loan. Recording the same return twice is safe.
+- Withdrawing a public listing closes access to it and keeps private fields hidden.
+- A fresh backup has been created and restored. Retention and access match the owner's expectations.
 
-Проверка в локальной среде не подтверждает работу телефона, внешней базы, оборудования печати или конкретного облачного deployment. Эти результаты фиксируйте отдельно.
+Local tests alone cannot confirm behaviour on a phone, with an external database or printer, or in a specific cloud deployment. Record those results separately.

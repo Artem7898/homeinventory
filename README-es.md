@@ -4,13 +4,37 @@ HomeInventory ayuda a familias, talleres y pequeños grupos a saber qué objetos
 
 El catálogo se organiza en espacios privados con participantes, lugares, contenedores y objetos. El propietario puede compartir una ficha pública mediante un enlace y retirarla en cualquier momento. Solo se muestran el título y la descripción que el propietario introduce para esa ficha. Las etiquetas QR siguen requiriendo iniciar sesión y tener acceso al espacio.
 
-Incluye formularios, fotografías, búsqueda, etiquetas QR, historial de movimientos, préstamos e importación y exportación de catálogos. No es un sistema contable ni de tasación de seguros. La IA, la sincronización completa sin conexión y las notificaciones automáticas siguen como propuestas condicionadas a necesidades comprobadas.
+[English](README.md) · [Русский](README-ru.md) · [Despliegue](docs/DEPLOYMENT.md) · [Plan de desarrollo](docs/ROADMAP.md) · [Respuesta a la auditoría](docs/AUDIT-RESPONSE.md) · [Resultados](docs/VALIDATION.md)
 
 ## Videotutorial · Tu primer catálogo
 
-[Descargar el vídeo en MP4](docs/tutorial/homeinventory.mp4?raw=true) · [Capítulos y transcripciones](docs/tutorial/README.md) · [Descargar el reproductor](docs/tutorial/player.html?raw=true)
+[![Descargar el tutorial de HomeInventory con narración en inglés y ruso, 06:40](docs/tutorial/cover.jpg)](docs/tutorial/homeinventory.mp4?raw=true)
 
-El vídeo dura 6 minutos y 38 segundos. Muestra la interfaz en ruso y ofrece audio y subtítulos en inglés y ruso. Para cambiar de idioma, descarga ambos archivos, abre `player.html`, selecciona `homeinventory.mp4` y elige **English** o **Русский**.
+[**Descargar el MP4**](docs/tutorial/homeinventory.mp4?raw=true) · [Capítulos y transcripción en inglés](docs/tutorial/README.md) · [Descargar el reproductor para el navegador](docs/tutorial/player.html?raw=true)
+
+En 6 minutos y 40 segundos aprenderás a organizar el equipo fotográfico familiar, localizar una cámara por su código QR, registrar un préstamo y una devolución, publicar una ficha y trasladar el catálogo con sus fotos.
+
+El vídeo muestra la aplicación en inglés. En el paso 3 verás cómo cambiar de **English** a **Русский** y volver al inglés. Hay narración y subtítulos en inglés y ruso. El idioma predeterminado es el inglés.
+
+En VLC puedes cambiar de idioma en **Audio → Pista de audio**. Para ver el vídeo en el navegador, descarga los dos archivos, abre `player.html`, elige **English** o **Русский** y selecciona `homeinventory.mp4`. Activa los subtítulos con **Captions** o **Субтитры**.
+
+## Idioma de la interfaz
+
+La aplicación se abre en inglés por defecto. Elige **English** o **Русский** en la parte superior de la página, incluso en la pantalla de inicio de sesión. El navegador guarda tu elección en una cookie durante un año. Guarda los cambios del formulario antes de cambiar de idioma. La página se vuelve a cargar con la misma dirección y los mismos parámetros de búsqueda. Los enlaces QR se mantienen.
+
+Las direcciones del tipo `/en/<path>` y `/ru/<path>` son una propuesta para el futuro. Si se incorporan, los enlaces QR actuales deberán seguir funcionando sin prefijo de idioma.
+
+## Qué puedes hacer
+
+- Crear espacios independientes para el hogar, un taller o una comunidad con roles de propietario, editor y observador.
+- Añadir objetos y fotos mediante formularios y organizarlos por lugares y contenedores.
+- Buscar y filtrar objetos, imprimir etiquetas y escanear códigos QR para abrir fichas a las que tengas acceso.
+- Trasladar contenedores y objetos y consultar el historial de movimientos.
+- Registrar el préstamo de un objeto a un participante y su devolución.
+- Publicar una ficha y retirarla después. Para abrir una etiqueta QR se requiere iniciar sesión y tener acceso al espacio.
+- Descargar una lista en CSV y trasladar el catálogo con fotos en un ZIP.
+
+La contabilidad, el control profesional de existencias y la tasación de seguros quedan fuera del alcance del proyecto. La IA, el uso completo sin conexión y las notificaciones automáticas siguen siendo propuestas.
 
 ## Acceso y traslado del catálogo
 
@@ -18,7 +42,7 @@ El observador puede consultar el catálogo y descargar un CSV con **todos los ob
 
 La primera importación de un ZIP crea un espacio privado nuevo con el catálogo y las fotos. No se transfieren las cuentas, los roles, los préstamos, el historial de movimientos ni las fichas públicas. Imprime etiquetas nuevas para los objetos y contenedores importados. Mantén la confidencialidad de ambas exportaciones. Para restaurar la instalación completa, guarda una copia de seguridad conjunta de la base de datos y los archivos multimedia.
 
-## Desarrollo
+## Instalación local
 
 El ejemplo usa Python 3.14. [requirements.txt](requirements.txt) fija las versiones de Django y de las demás dependencias. SQLite es la base de datos predeterminada. La lista común incluye `psycopg2`. Para compilarlo a partir del código fuente se necesitan un compilador de C, los archivos de cabecera de Python y PostgreSQL y la utilidad `pg_config`, incluso si usas SQLite.
 
@@ -44,13 +68,40 @@ Abre [http://localhost:8000](http://localhost:8000), inicia sesión y crea un es
 
 El escáner integrado acepta enlaces del mismo origen que la página abierta. Usa el protocolo, el dominio y el puerto configurados en `PUBLIC_BASE_URL`. El servidor local del ejemplo solo está disponible en este equipo. Para usar la cámara de un teléfono, elige un despliegue HTTPS accesible desde ese dispositivo y configura su dirección antes de imprimir las etiquetas.
 
+Si usas `uv`, sustituye los pasos de creación del entorno e instalación de dependencias por estos comandos. Después, activa el entorno y continúa con `cp .env.example .env`.
+
+```bash
+uv venv --python 3.14 .venv
+uv pip sync --python .venv/bin/python --require-hashes requirements.txt
+```
+
+## Actualizar una instalación existente
+
+Antes de aplicar las migraciones, guarda una copia de seguridad coherente de la base de datos **y** los archivos multimedia. Comprueba la restauración por separado. Conserva los datos originales hasta verificar la copia. Sigue el procedimiento de la [guía de despliegue](docs/DEPLOYMENT.md).
+
+La migración traslada los objetos, las categorías y los lugares anteriores al espacio privado «Импортированные данные» («Datos importados»). Al principio solo pueden acceder los superusuarios. Revisa el contenido y asigna un propietario de forma explícita.
+
+## Comprobaciones antes de enviar cambios
+
 ```bash
 python manage.py test --settings=config.test_settings
 python manage.py makemigrations --check --dry-run --settings=config.test_settings
 ```
 
-Antes de actualizar, guarda y comprueba una copia de la base de datos y de los archivos. Los datos anteriores se trasladan a un espacio privado accesible inicialmente solo para superusuarios. En producción se necesitan una clave secreta segura, dominios exactos, HTTPS y almacenamiento persistente privado. No publiques `media/` evitando la autorización de la aplicación.
+Comprueba la configuración de producción por separado con las variables de entorno adecuadas y `DEBUG=False`.
 
-Consulta la [guía de despliegue](docs/DEPLOYMENT.md), la [respuesta a la auditoría](docs/AUDIT-RESPONSE.md), el [plan](docs/ROADMAP.md) y la [guía de contribución](CONTRIBUTING.md). La documentación operativa detallada está actualmente en ruso.
+```bash
+python manage.py check --deploy --fail-level WARNING
+```
 
-El propietario todavía no ha elegido una licencia para el proyecto. La antigua insignia MIT no otorgaba una licencia MIT. Los componentes de terceros conservan sus propias licencias.
+Ejecuta las pruebas aunque `check` termine sin errores. Mantén visibles las advertencias. El flujo de integración continua y la [guía de contribución](CONTRIBUTING.md) describen las pruebas en el navegador y la revisión de dependencias. Además de la emulación, comprueba una cámara real y una etiqueta impresa.
+
+## Despliegue seguro
+
+En producción se necesitan una `SECRET_KEY` exclusiva, valores exactos de `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`, una dirección HTTPS canónica en `PUBLIC_BASE_URL` y almacenamiento privado persistente. Mantén fuera de Git el archivo `.env`, la base de datos, las fotos y las copias de seguridad. Configura el proxy inverso para que el acceso a `media/` siempre pase por la comprobación de permisos de la aplicación.
+
+Ejecuta las migraciones en un paso separado del despliegue y programa copias de seguridad periódicas. Consulta la [guía de despliegue](docs/DEPLOYMENT.md) para conocer el procedimiento.
+
+## Contribuciones y licencia
+
+La [guía de contribución](CONTRIBUTING.md) explica los requisitos para los cambios y las pruebas. La documentación técnica está disponible en inglés y ruso. El propietario todavía no ha elegido una licencia para el proyecto. Ni la antigua insignia MIT ni el carácter público del repositorio otorgan una licencia MIT. Los componentes de terceros conservan sus propias licencias.

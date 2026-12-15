@@ -1,42 +1,50 @@
 # HomeInventory
 
-HomeInventory помогает людям находить вещи, понимать, где они находятся и кому переданы. Один каталог можно использовать дома, в мастерской или в небольшой группе совместного пользования.
+HomeInventory helps households, workshops and small groups keep track of what they own, where it is and who has borrowed it.
 
-В каждом приватном пространстве есть участники, места хранения, контейнеры и вещи. Владелец может поделиться отдельной карточкой по ссылке. В ней видны только название и описание, которые он указал для публикации.
+Each private workspace has members, storage locations, containers and items. Owners can share a separate public link that shows only the title and description they enter for that listing.
 
-[English](README-en.md) · [Español](README-es.md) · [Развёртывание](docs/DEPLOYMENT.md) · [План развития](docs/ROADMAP.md) · [Ответ на аудит](docs/AUDIT-RESPONSE.md) · [Результаты проверок](docs/VALIDATION.md)
+[Русский](README-ru.md) · [Español](README-es.md) · [Deployment](docs/DEPLOYMENT.md) · [Roadmap](docs/ROADMAP.md) · [Audit response](docs/AUDIT-RESPONSE.md) · [Validation results](docs/VALIDATION.md)
 
-## Видеоинструкция «Ваш первый каталог»
+## Video guide · Your first catalog
 
-[![Скачать видео о HomeInventory с английской и русской озвучкой, 6 минут 38 секунд](docs/tutorial/cover.jpg)](docs/tutorial/homeinventory.mp4?raw=true)
+[![Download the HomeInventory video guide with English and Russian narration, 06:40](docs/tutorial/cover.jpg)](docs/tutorial/homeinventory.mp4?raw=true)
 
-[**Скачать MP4**](docs/tutorial/homeinventory.mp4?raw=true) · [Главы и текст на двух языках](docs/tutorial/README.md) · [Скачать плеер для браузера](docs/tutorial/player.html?raw=true)
+[**Download MP4**](docs/tutorial/homeinventory.mp4?raw=true) · [Chapters and transcript](docs/tutorial/README.md) · [Download the browser player](docs/tutorial/player.html?raw=true)
 
-За 6 минут 38 секунд вы соберёте семейный фотонабор, найдёте камеру по QR, оформите выдачу и возврат, опубликуете отдельную карточку и перенесёте каталог с фотографиями.
+In 6 minutes and 40 seconds, build a family photography kit, find a camera by QR code, record a loan and return, publish a separate listing and transfer the catalog with photos.
 
-**Как включить русский язык.** По умолчанию звучит английская дорожка. В VLC выберите **Аудио → Аудиодорожка → Русский**. Для просмотра в браузере скачайте видео и плеер, откройте `player.html`, нажмите **Русский** и выберите `homeinventory.mp4`. Субтитры доступны на обоих языках. Интерфейс приложения в записи на русском.
+The recording shows the app in English. Step 3 demonstrates switching from **English** to **Русский** and back. The video includes narration and subtitles in both languages, with English selected by default.
 
-## Что можно делать
+In VLC, use **Audio → Audio Track** to switch to Russian. To watch in a browser, download both files, open `player.html`, choose **English** or **Русский** and select `homeinventory.mp4`. Use **Captions** to show subtitles in the selected language.
 
-- Вести отдельные пространства для дома, мастерской или сообщества с ролями владельца, редактора и наблюдателя.
-- Добавлять вещи и фотографии через пользовательские формы, распределять их по местам и контейнерам.
-- Искать вещи, фильтровать каталог, печатать этикетки и открывать разрешённые карточки по QR.
-- Перемещать контейнеры и вещи с историей операций.
-- Регистрировать выдачу предмета участнику и его возврат.
-- Публиковать карточку и отзывать публикацию. Для открытия обычной QR-этикетки по-прежнему нужны вход и доступ к пространству.
-- Выгружать список вещей в CSV и переносить каталог с фотографиями через ZIP.
+## Interface language
 
-Сервис не является бухгалтерской системой, профессиональной системой складских остатков или сервисом страховой оценки. AI, полный офлайн-режим и автоматические уведомления пока не заявлены как готовые возможности.
+The app opens in English by default. Select **English** or **Русский** at the top of the page, including on the sign-in screen. A browser cookie remembers your choice for one year. Submit any form you’re editing before switching. The page reloads with the same URL and search parameters. QR label links stay the same.
 
-## Доступ и перенос каталога
+Language prefixes such as `/en/<path>` and `/ru/<path>` are only a proposal. If the app adopts them, existing QR links should continue to work without a prefix.
 
-Наблюдатель может просматривать каталог и скачивать CSV со **всеми вещами активного пространства**, даже если список на экране отфильтрован. Редактор также изменяет каталог и регистрирует выдачи и возвраты. Владелец дополнительно управляет участниками, публикациями и экспортом ZIP. Суперпользователь имеет доступ ко всем пространствам.
+## What you can do
 
-При первом импорте ZIP создаётся новое приватное пространство. Пользователи, роли, выдачи, история перемещений и публичные карточки не переносятся. **Напечатайте новые этикетки** для импортированных вещей и контейнеров. Храните обе выгрузки конфиденциально. Для восстановления всей установки сохраните [резервную копию базы и медиафайлов](docs/DEPLOYMENT.md).
+- Create separate workspaces for a household, workshop or community with owner, editor and viewer roles.
+- Add items and photos through regular forms and organize items by location and container.
+- Search and filter the catalog, print labels and scan QR codes to open records you can access.
+- Move containers and items and review their movement history.
+- Record a loan to a member and mark the item as returned.
+- Publish a listing and withdraw it later. Regular QR labels still require sign-in and workspace access.
+- Download the item list as CSV and transfer the catalog with photos in a ZIP file.
 
-## Локальный запуск
+Accounting, professional stock control and insurance valuations are outside the scope of the app. AI, full offline use and automated notifications remain proposals.
 
-В примере используется Python 3.14. Версии Django и остальных зависимостей закреплены в [requirements.txt](requirements.txt). По умолчанию приложение использует SQLite. В общий список зависимостей входит `psycopg2`, поэтому для его сборки из исходников даже при работе с SQLite понадобятся компилятор C, заголовки Python и PostgreSQL и утилита `pg_config`.
+## Access and data transfer
+
+Viewers can read the catalog and download a CSV of **all items in the active workspace**, even when filters are applied. Editors can also update the catalog and record loans and returns. Owners additionally manage membership, publication and ZIP exports. Superusers have access to all workspaces.
+
+The first import of a ZIP creates a new private workspace. Accounts, roles, loans, movement history and public listings stay behind. **Print new labels** for the imported items and containers. Keep both exports private. To restore the full installation, [back up the database and media together](docs/DEPLOYMENT.md).
+
+## Local setup
+
+This example uses Python 3.14. [requirements.txt](requirements.txt) pins Django and the other dependencies. SQLite is the default database. The shared requirements include `psycopg2`, so building it from source requires a C compiler, Python and PostgreSQL development headers and `pg_config` even when using SQLite.
 
 ```bash
 git clone https://github.com/Artem7898/homeinventory.git
@@ -47,7 +55,7 @@ python -m pip install --require-hashes -r requirements.txt
 cp .env.example .env
 ```
 
-В `.env.example` уже включён `DEBUG=True` для локальной разработки.
+The example environment already sets `DEBUG=True` for local development.
 
 ```bash
 python manage.py migrate
@@ -56,44 +64,44 @@ python manage.py collectstatic --noinput
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Откройте [http://localhost:8000](http://localhost:8000), войдите и создайте пространство. Открытой регистрации нет. Новые учётные записи создаёт администратор. Владелец пространства добавляет существующих пользователей и назначает роли. Для повседневной работы подойдёт обычная учётная запись без доступа к админке.
+Open [http://localhost:8000](http://localhost:8000), sign in and create a workspace. There is no public sign-up. An administrator creates accounts, and workspace owners add existing users and assign roles. Use a regular account without admin privileges for everyday work.
 
-Встроенный сканер принимает ссылки с того же адреса, что и открытая страница. Схема, домен и порт должны совпадать с `PUBLIC_BASE_URL`. Сервер из примера доступен только на этом компьютере. Для камеры телефона используйте [HTTPS-развёртывание](docs/DEPLOYMENT.md), доступное с телефона, и задайте его адрес до печати этикеток.
+The built-in scanner accepts links from the same origin as the open page. Use the scheme, host and port configured in `PUBLIC_BASE_URL`. The local server above is only available on this computer. For a phone camera, use an [HTTPS deployment](docs/DEPLOYMENT.md) reachable from the phone and set its address before printing labels.
 
-Если используется `uv`, эквивалент установки зависимостей:
+If you use `uv`, substitute the following commands for the environment creation and dependency installation steps above. Then activate the environment and continue with `cp .env.example .env`.
 
 ```bash
 uv venv --python 3.14 .venv
 uv pip sync --python .venv/bin/python --require-hashes requirements.txt
 ```
 
-## Обновление существующей установки
+## Upgrading an existing installation
 
-Перед миграциями сохраните согласованную резервную копию базы **и** media и проверьте восстановление на отдельной копии. Не запускайте миграции на единственном экземпляре данных без копии. Полный порядок обновления описан в [руководстве](docs/DEPLOYMENT.md).
+Before running migrations, make a consistent backup of the database **and** media files. Test the restore on a separate copy. Keep the original data intact until the backup is verified. Follow the [upgrade guide](docs/DEPLOYMENT.md) for the complete procedure.
 
-Старые вещи, категории и места переносятся в закрытое пространство «Импортированные данные». Миграция не назначает владельца случайному пользователю. Сначала оно доступно суперпользователю; дальнейшее владение назначается явно.
+The migration moves legacy items, categories and locations into a private workspace named “Импортированные данные” (“Imported data”). Initially, only superusers can access it. Review the contents and assign an owner explicitly.
 
-## Проверки перед отправкой изменений
+## Checks before submitting changes
 
 ```bash
 python manage.py test --settings=config.test_settings
 python manage.py makemigrations --check --dry-run --settings=config.test_settings
 ```
 
-Отдельно проверяйте production-конфигурацию с корректными настройками и `DEBUG=False`:
+Check production settings separately with the required variables and `DEBUG=False`.
 
 ```bash
 python manage.py check --deploy --fail-level WARNING
 ```
 
-Успех `check` не заменяет тесты. Не подавляйте предупреждения только ради успешного результата. Браузерные сценарии и проверка зависимостей описаны в CI и [CONTRIBUTING.md](CONTRIBUTING.md). Проверка эмуляции QR не заменяет проверку физической камеры и печатной этикетки.
+Run the tests even when `check` passes. Keep warnings visible. The CI workflow and [contribution guide](CONTRIBUTING.md) cover browser scenarios and dependency checks. Test a real camera and printed label separately from emulated QR scanning.
 
-## Безопасное размещение
+## Secure deployment
 
-Для production необходимы отдельный `SECRET_KEY`, точные `ALLOWED_HOSTS` и `CSRF_TRUSTED_ORIGINS`, канонический HTTPS-адрес `PUBLIC_BASE_URL` и постоянное приватное хранилище. `.env`, база, фотографии и резервные копии не должны попадать в Git. Reverse proxy не должен раздавать `media/` в обход проверки доступа приложения.
+Production requires a dedicated `SECRET_KEY`, exact `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`, a canonical HTTPS origin in `PUBLIC_BASE_URL` and persistent private storage. Keep `.env`, the database, photos and backups out of Git. Configure your reverse proxy so access to `media/` always goes through the application's permission checks.
 
-Веб-процесс не заменяет release-миграции и резервное копирование. Подробности: [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Run migrations in a separate release step and schedule regular backups. See the [deployment guide](docs/DEPLOYMENT.md) for details.
 
-## Участие и лицензия
+## Contributing and licensing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) описывает требования к изменениям и тестам. Файл лицензии проекта пока не выбран владельцем: прежняя ссылка на MIT не подтверждала лицензионных прав. Наличие публичного репозитория само по себе не предоставляет MIT-лицензию. Лицензии включённых сторонних компонентов учитываются отдельно.
+The [contribution guide](CONTRIBUTING.md) describes requirements for changes and tests. The owner has yet to choose a project license. Neither the historical MIT badge nor the public repository grants an MIT license. Third-party components retain their own licenses.

@@ -14,7 +14,15 @@
     {% endif %}
     <div class="filter-actions"><button class="button" type="submit">Найти</button><a class="button button-quiet" href="{% url 'inventory:item-list' %}">Сбросить</a></div>
 </form>
-<div class="toolbar" aria-label="Действия с каталогом"><a href="{% url 'inventory:labels' %}">Печатные этикетки</a><a href="{% url 'inventory:export-csv' %}">Скачать CSV</a>{% if can_manage %}<a href="{% url 'archives:export' workspace.pk %}">Полный архив</a><a href="{% url 'inventory:location-create' %}">Добавить место</a><a href="{% url 'inventory:category-create' %}">Добавить категорию</a>{% endif %}</div>
+<div class="toolbar" aria-label="Действия с каталогом">
+    <a href="{% url 'inventory:labels' %}">Печатные этикетки</a>
+    <a href="{% url 'inventory:export-csv' %}">Скачать все вещи в CSV</a>
+    {% if can_manage %}<a href="{% url 'archives:export' workspace.pk %}">Архив каталога</a>{% endif %}
+    {% if can_edit %}
+        <a href="{% url 'inventory:location-create' %}">Добавить место</a>
+        <a href="{% url 'inventory:category-create' %}">Добавить категорию</a>
+    {% endif %}
+</div>
 {% if items %}
 <p class="results-count muted">Найдено: {% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ items|length }}{% endif %}</p>
 <div class="card-grid">{% for item in items %}{% include 'inventory/includes/item_card.html' %}{% endfor %}</div>

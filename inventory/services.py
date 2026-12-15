@@ -26,12 +26,15 @@ def _version_update(model, instance, changes, expected_version):
 def move_item(item, *, actor, location=None, container=None, expected_version=None):
     item = Item.objects.select_for_update().get(pk=item.pk)
     _require_editor(actor, item.workspace)
+    previous_place = (item.location_id, item.container_id)
     previous_location = item.effective_location
     item.location = location
     item.container = container
     item.full_clean(validate_unique=False, validate_constraints=False)
     _version_update(Item, item, {'location_id': item.location_id, 'container_id': item.container_id, 'updated_at': timezone.now()}, expected_version)
-    Movement.objects.create(workspace=item.workspace, item=item, from_location=previous_location, to_location=item.effective_location, actor=actor)
+    # Changing boxes counts as a move even if both boxes are in the same room.
+    if previous_place != (item.location_id, item.container_id):
+        Movement.objects.create(workspace=item.workspace, item=item, from_location=previous_location, to_location=item.effective_location, actor=actor)
     return item
 
 
@@ -43,7 +46,8 @@ def move_container(container, *, actor, location, expected_version=None):
     container.location = location
     container.full_clean(validate_unique=False, validate_constraints=False)
     _version_update(Container, container, {'location_id': container.location_id}, expected_version)
-    Movement.objects.create(workspace=container.workspace, container=container, from_location=previous_location, to_location=container.location, actor=actor)
+    if previous_location != container.location:
+        Movement.objects.create(workspace=container.workspace, container=container, from_location=previous_location, to_location=container.location, actor=actor)
     return container
 
 
@@ -68,6 +72,8 @@ def return_loan(loan, *, actor):
     loan = Loan.objects.select_for_update().get(pk=loan.pk)
     _require_editor(actor, loan.workspace)
     if loan.returned_at is None:
-        loan.returned_at = timezone.now()
-        loan.save(update_fields=['returned_at'])
+        # A borrower may have left the workspace since checkout. Close only
+        # this loan without revalidating or changing the original borrower.
+        Loan.objects.filter(pk=loan.pk, returned_at__isnull=True).update(returned_at=timezone.now())
+        loan.refresh_from_db(fields=['returned_at'])
     return loan

@@ -35,6 +35,27 @@ class ProductionSettingsTests(SimpleTestCase):
     def test_production_rejects_wildcard_csrf_origin(self):
         self.assertNotEqual(self.import_settings(CSRF_TRUSTED_ORIGINS='https://*.railway.app').returncode, 0)
 
+    def test_production_requires_exact_https_origins(self):
+        for setting in ('PUBLIC_BASE_URL', 'CSRF_TRUSTED_ORIGINS'):
+            for origin in ('http://inventory.example.org', 'https://inventory.example.org:70000',
+                           'https://inventory.example.org/app', 'https://user@inventory.example.org'):
+                with self.subTest(setting=setting, origin=origin):
+                    result = self.import_settings(**{setting: origin})
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(setting, result.stderr)
+
+    def test_production_hosts_must_accept_printed_qr_urls(self):
+        for hosts in ('', 'localhost', 'inventory.example.org:8000', 'inventory.example.org,https://other.org'):
+            with self.subTest(hosts=hosts):
+                result = self.import_settings(ALLOWED_HOSTS=hosts)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('ALLOWED_HOSTS', result.stderr)
+
+    def test_canonical_origin_accepts_custom_port_and_ipv6(self):
+        result = self.import_settings(PUBLIC_BASE_URL='https://[::1]:8443/',
+                                      CSRF_TRUSTED_ORIGINS='https://[::1]:8443,https://inventory.example.org')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_valid_exact_production_config_loads(self):
         result = self.import_settings()
         self.assertEqual(result.returncode, 0, result.stderr)

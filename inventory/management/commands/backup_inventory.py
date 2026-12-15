@@ -4,12 +4,33 @@ import hashlib
 import json
 import os
 import sqlite3
+import stat
 import tempfile
 import zipfile
+from contextlib import closing
 from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+
+from ..backup import BACKUP_KIND, MAX_MANIFEST_BYTES, MAX_MEMBERS
+
+
+def _media_files(media):
+    def on_error(exc):
+        # A fresh catalog may have no media directory yet.
+        if isinstance(exc, FileNotFoundError) and Path(exc.filename) == media:
+            return
+        raise exc
+
+    # Unlike rglob(), walk lets us fail the backup on unreadable directories.
+    for directory, _, filenames in media.walk(on_error=on_error):
+        for filename in sorted(filenames):
+            path = directory / filename
+            name = "media/" + path.relative_to(media).as_posix()
+            if not stat.S_ISREG(path.lstat().st_mode) or "\\" in name:
+                raise CommandError(f"Неподдерживаемый файл или ссылка в media: {name}")
+            yield path, name
 
 
 class Command(BaseCommand):
@@ -38,35 +59,36 @@ class Command(BaseCommand):
             with os.fdopen(fd, "wb") as output, tempfile.TemporaryDirectory() as temp:
                 snapshot = Path(temp) / "database.sqlite3"
                 with (
-                    sqlite3.connect(source.as_uri() + "?mode=ro", uri=True) as src,
-                    sqlite3.connect(snapshot) as dst,
+                    closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src,
+                    closing(sqlite3.connect(snapshot)) as dst,
                 ):
                     src.backup(dst)
                 entries = [(snapshot, "database.sqlite3")]
-                if media.exists():
-                    for path in sorted(media.rglob("*")):
-                        if path.is_symlink():
-                            raise CommandError("В media обнаружена ссылка; архивирование остановлено.")
-                        if path.is_file():
-                            entries.append((path, "media/" + path.relative_to(media).as_posix()))
-                manifest = {"schema_version": 1, "kind": "homeinventory-sqlite-backup", "files": {}}
+                for entry in _media_files(media):
+                    entries.append(entry)
+                    if len(entries) + 1 > MAX_MEMBERS:  # Include backup.json.
+                        raise CommandError("Слишком много файлов для восстановления из ZIP.")
+                manifest = {"schema_version": 1, "kind": BACKUP_KIND, "files": {}}
                 with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as zf:
                     for path, name in entries:
                         digest = hashlib.sha256()
                         size = 0
-                        with path.open("rb") as src, zf.open(name, "w") as dest:
+                        with path.open("rb") as src, zf.open(name, "w", force_zip64=True) as dest:
                             for chunk in iter(lambda: src.read(1024 * 1024), b""):
                                 digest.update(chunk)
                                 size += len(chunk)
                                 dest.write(chunk)
                         manifest["files"][name] = {"sha256": digest.hexdigest(), "size": size}
-                    zf.writestr("backup.json", json.dumps(manifest))
+                    metadata = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+                    if len(metadata) > MAX_MANIFEST_BYTES:
+                        raise CommandError("Описание файлов слишком велико для восстановления из ZIP.")
+                    zf.writestr("backup.json", metadata)
             self.stdout.write(
                 self.style.SUCCESS(
                     "Резервная копия создана. Храните её как секрет: она содержит учётные записи и личные файлы."
                 )
             )
-        except (OSError, sqlite3.Error, zipfile.BadZipFile, CommandError) as exc:
+        except (OSError, sqlite3.Error, zipfile.BadZipFile, ValueError, RuntimeError, CommandError) as exc:
             if owned:
                 target.unlink(missing_ok=True)
             raise CommandError(str(exc)) from exc

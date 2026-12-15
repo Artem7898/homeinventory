@@ -1,3 +1,4 @@
 {% extends 'inventory/error.html' %}
-{% block title %}Страница не найдена — HomeInventory{% endblock %}
-{% block content %}<section class="empty-state"><p class="eyebrow">404</p><h1>Страница не найдена</h1><p>Возможно, ссылка устарела или у вас нет доступа к этому пространству.</p><a class="button" href="{% url 'inventory:item-list' %}">В каталог</a></section>{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Page not found" %} — HomeInventory{% endblock %}
+{% block content %}<section class="empty-state"><p class="eyebrow">404</p><h1>{% translate "Page not found" %}</h1><p>{% translate "This link may be out of date, or you may not have access to this workspace." %}</p><a class="button" href="{% url 'inventory:item-list' %}">{% translate "Go to catalog" %}</a></section>{% endblock %}

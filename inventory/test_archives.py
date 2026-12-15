@@ -185,7 +185,7 @@ class ArchivesTests(TestCase):
                 reverse("archives:import"), {"archive": SimpleUploadedFile("catalog.zip", self.archive)}
             )
             self.assertIsNone(response.context["preview"])
-            self.assertContains(response, "Архив больше")
+            self.assertContains(response, "The archive exceeds")
             with self.assertRaises(ValidationError):
                 export_workspace(self.space)
 
@@ -310,7 +310,7 @@ class OperationalBackupTests(SimpleTestCase):
         with zipfile.ZipFile(self.backup, "w") as archive:
             for name, data in contents.items():
                 archive.writestr(name, data)
-        with self.assertRaisesRegex(CommandError, "Контрольная сумма"):
+        with self.assertRaisesRegex(CommandError, "The checksum or file size"):
             self.run_restore()
         self.assertFalse(self.target.exists())
         self.assertFalse(self.files.exists())

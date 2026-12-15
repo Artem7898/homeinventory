@@ -1,0 +1,10 @@
+{% extends 'inventory/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Sign-in temporarily unavailable" %} — HomeInventory{% endblock %}
+{% block content %}
+<section class="empty-state">
+    <h1>{% translate "Too many sign-in attempts" %}</h1>
+    <p>{% translate "Try again later or contact your administrator." %}</p>
+    <a href="{% url 'login' %}">{% translate "Back to sign in" %}</a>
+</section>
+{% endblock %}

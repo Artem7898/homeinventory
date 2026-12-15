@@ -16,18 +16,21 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.defaultfilters import filesizeformat
 from django.views.decorators.http import require_http_methods
+from django.utils.translation import gettext as _, gettext_lazy
 from workspaces.access import can_manage, accessible_workspaces
 
 from .archive import check_archive_size, export_workspace, import_workspace, inspect_archive
 
 
 class ArchiveForm(forms.Form):
-    archive = forms.FileField(label="ZIP-архив каталога")
+    archive = forms.FileField(label=gettext_lazy("Catalog ZIP archive"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         maximum = filesizeformat(settings.ARCHIVE_MAX_BYTES)
-        self.fields["archive"].help_text = f"ZIP до {maximum}. Подтвердите импорт в течение 10 минут."
+        self.fields["archive"].help_text = _(
+            "Upload a ZIP file up to %(maximum)s. Confirm the import within 10 minutes."
+        ) % {"maximum": maximum}
 
 
 def staging_directory():
@@ -35,7 +38,7 @@ def staging_directory():
     path.mkdir(mode=0o700, exist_ok=True)
     info = path.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-        raise ValidationError("Каталог временного импорта недоступен. Обратитесь к оператору.")
+        raise ValidationError(_("The temporary import directory is unavailable. Contact your administrator."))
     # Bounded lifetime even if the user abandons confirmation.
     for old in path.glob("*.zip"):
         if old.stat().st_mtime < time.time() - 600:
@@ -56,7 +59,7 @@ def export(request, workspace_id):
             request,
             "; ".join(exc.messages)
             if isinstance(exc, ValidationError)
-            else "Не удалось прочитать фотографии. Проверьте хранилище.",
+            else _("Unable to read the photos. Check the storage."),
         )
         return redirect("inventory:item-list")
     response = HttpResponse(data, content_type="application/zip")
@@ -76,14 +79,14 @@ def import_archive(request):
             if request.POST.get("action") == "confirm":
                 payload = signing.loads(request.POST.get("token", ""), salt="catalog-import", max_age=600)
                 if payload["user"] != request.user.pk or payload["session"] != request.session.session_key:
-                    raise ValidationError("Подтверждение принадлежит другому сеансу.")
+                    raise ValidationError(_("This confirmation belongs to another session."))
                 name = payload["file"]
                 if str(uuid.UUID(name[:-4])) + ".zip" != name:
-                    raise ValidationError("Недопустимое подтверждение.")
+                    raise ValidationError(_("Invalid confirmation."))
                 path = staging_directory() / name
                 data = path.read_bytes()
                 if hashlib.sha256(data).hexdigest() != payload["sha256"]:
-                    raise ValidationError("Контрольная сумма архива не совпадает.")
+                    raise ValidationError(_("The archive checksum does not match."))
                 try:
                     workspace, created = import_workspace(data, user=request.user)
                 finally:
@@ -91,16 +94,16 @@ def import_archive(request):
                 request.session["workspace_id"] = workspace.pk
                 messages.success(
                     request,
-                    "Каталог импортирован."
+                    _("Catalog imported.")
                     if created
-                    else "Этот архив уже был импортирован; открыто существующее пространство.",
+                    else _("This archive was already imported. The existing workspace is now open."),
                 )
                 return redirect("inventory:item-list")
             if form.is_valid():
                 upload = form.cleaned_data["archive"]
                 check_archive_size(upload.size)
                 data = upload.read(settings.ARCHIVE_MAX_BYTES + 1)
-                manifest, _ = inspect_archive(data)
+                manifest, _files = inspect_archive(data)
                 if not request.session.session_key:
                     request.session.save()
                 filename = f"{uuid.uuid4()}.zip"
@@ -129,7 +132,7 @@ def import_archive(request):
                 None,
                 "; ".join(exc.messages)
                 if isinstance(exc, ValidationError)
-                else "Архив или подтверждение недействительны. Загрузите файл заново.",
+                else _("The archive or confirmation is invalid. Upload the file again."),
             )
     return render(
         request, "inventory/archive_import.html", {"form": form, "preview": preview, "token": token}

@@ -1,0 +1,10 @@
+{% extends "admin/login.html" %}
+{% load static %}
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'inventory/language.css' %}">
+{% endblock %}
+{% block content %}
+    <header class="flex mb-4">{% include "includes/language_switch.html" %}</header>
+    {{ block.super }}
+{% endblock %}

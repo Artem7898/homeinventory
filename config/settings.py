@@ -78,6 +78,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'config.middleware.SiteLocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -94,6 +95,7 @@ TEMPLATES = [{
     'APP_DIRS': True,
     'OPTIONS': {'context_processors': [
         'django.template.context_processors.request',
+        'django.template.context_processors.i18n',
         'django.contrib.auth.context_processors.auth',
         'django.contrib.messages.context_processors.messages',
     ]},
@@ -151,7 +153,13 @@ AXES_CLIENT_IP_CALLABLE = 'config.security.client_ip'
 AXES_ENABLE_ACCESS_FAILURE_LOG = False
 AXES_VERBOSE = False
 
-LANGUAGE_CODE = 'ru-ru'
+LANGUAGE_CODE = 'en'
+LANGUAGES = [('en', 'English'), ('ru', 'Русский')]
+LOCALE_PATHS = [BASE_DIR / 'locale']
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
+LANGUAGE_COOKIE_SECURE = not DEBUG
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SAMESITE = 'Lax'
 TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
 USE_TZ = True
@@ -178,5 +186,6 @@ LOGGING = {
     'root': {'handlers': ['console'], 'level': 'INFO'},
     'loggers': {'axes': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False}},
 }
-UNFOLD = {'SITE_TITLE': 'Домашний инвентарь', 'SITE_HEADER': 'Учёт вещей'}
+UNFOLD = {'SITE_TITLE': 'HomeInventory', 'SITE_HEADER': 'HomeInventory'}
+AXES_LOCKOUT_TEMPLATE = 'registration/locked_out.html'
 AXES_HTTP_RESPONSE_CODE = 429

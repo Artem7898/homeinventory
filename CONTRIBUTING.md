@@ -1,47 +1,66 @@
-# Участие в HomeInventory
+# Contributing to HomeInventory
 
-Цель проекта — помогать людям находить вещи, поддерживать актуальность мест хранения и безопасно пользоваться предметами совместно. Новая функция должна иметь понятный пользовательский сценарий и проверяемый результат.
+[Русский](CONTRIBUTING-ru.md)
 
-## Работа с изменениями
+HomeInventory helps people find their belongings, keep storage locations up to date and share items safely. Each feature should address a clear user need and have a verifiable outcome.
 
-Используйте отдельную ветку и небольшие изменения с понятной областью. В облачной задаче checkout уже изолирован; дополнительный Git worktree не нужен без явной необходимости или запроса. Не включайте в коммит `.env`, базы данных, media, резервные копии, виртуальные окружения, токены и личные данные.
+## Making changes
 
-В описании изменения укажите проблему, новое поведение, проверенные команды и оставшиеся ограничения. Не представляйте запланированную функцию или нулевой запуск тестов как проверенную возможность.
+Use a separate branch and keep changes small and focused. A cloud task already has an isolated checkout. Create another Git worktree only when needed or requested. Keep `.env`, databases, media, backups, virtual environments, tokens and personal data out of commits.
 
-## Настройка
+Describe the problem, the new behaviour, the commands you ran and any remaining limitations. A planned feature or a test run that discovered zero tests provides no evidence that the feature works.
 
-Следуйте [README.md](README.md). Для разработки установите `python -m pip install --require-hashes -r requirements-dev.txt`. При изменении рабочих зависимостей меняйте `requirements.in` и пересобирайте оба файла по командам в их заголовках. Сохраняйте проверки TLS, подписей и хэшей.
+## Setup
 
-Перед изменениями схемы сохраните копию данных. Миграции должны сохранять старые вещи и файлы и не назначать доступ произвольному пользователю.
+Follow [README.md](README.md). For development, run `python -m pip install --require-hashes -r requirements-dev.txt`. To change runtime dependencies, edit `requirements.in` and regenerate both lock files using the commands in their headers. Keep TLS, signature and hash verification enabled.
 
-## Проверки
+Back up your data before making schema changes. Migrations must preserve existing items and files and must never grant access to an arbitrary user.
 
-Минимальные команды:
+## Translations
+
+The project uses Django internationalisation (i18n) with English source strings. Mark text for translation with `gettext` or `gettext_lazy` in Python and `{% translate %}` or `{% blocktranslate %}` in templates. Install GNU gettext and run the following from the project root to extract messages.
+
+```bash
+python manage.py makemessages -l ru --ignore=.venv --ignore=venv --ignore=staticfiles --ignore='*/migrations/*' --ignore='docs/*' --no-wrap --settings=config.test_settings
+python manage.py makemessages -d djangojs --ignore=inventory/static/vendor -l ru --ignore=.venv --ignore=venv --ignore=staticfiles --ignore='*/migrations/*' --ignore='docs/*' --no-wrap --settings=config.test_settings
+```
+
+Review the Russian translations in `locale/ru/LC_MESSAGES/django.po` and the scanner’s JavaScript messages in `djangojs.po`, including any entries marked `fuzzy`. Preserve placeholders and plural forms. Compile both catalogues after editing.
+
+```bash
+python manage.py compilemessages -l ru --ignore=.venv --ignore=venv --ignore=staticfiles --settings=config.test_settings
+```
+
+Git tracks the source `.po` files and the compiled `locale/ru/LC_MESSAGES/django.mo` and `djangojs.mo` files. Commit the matching pair for each change. Check the affected screens in English and Russian.
+
+## Checks
+
+Run at least these commands.
 
 ```bash
 python manage.py test --settings=config.test_settings
 python manage.py makemigrations --check --dry-run --settings=config.test_settings
 ```
 
-Тестовые настройки игнорируют `.env`. Для PostgreSQL явно передайте `DATABASE_URL` отдельного тестового сервера через окружение. Production-настройки проверьте отдельно с корректными переменными окружения и `DEBUG=False`.
+Test settings ignore `.env`. To test PostgreSQL, explicitly set `DATABASE_URL` in the environment to point to a dedicated test server. Check production settings separately with the required environment variables and `DEBUG=False`.
 
 ```bash
 python manage.py check --deploy --fail-level WARNING
 python manage.py collectstatic --noinput
 ```
 
-Следуйте workflow CI для линтера и dependency audit. Проверка безопасности пакетов сопоставляет установленные версии с advisory; достижимость конкретной уязвимости требует отдельного анализа. Не скрывайте предупреждения и не переводите реальные регрессии в `expectedFailure` для получения зелёного статуса.
+Follow the CI workflow for linting and dependency checks. The package audit compares versions against published advisories. Whether an issue affects a particular code path requires separate analysis. Keep warnings visible and avoid marking real regressions as `expectedFailure` to get a passing build.
 
-Для изменений доступа проверяйте анонимного пользователя, наблюдателя, редактора, владельца и пользователя другого пространства. Проверяйте прямые URL, API, экспорт, медиа, формы, admin и подставленные внешние ключи. UUID не заменяет авторизацию.
+For changes to access control, test signed-out users, viewers, editors, owners and users of another workspace. Cover direct URLs, the API, exports, media, forms, the admin site and foreign keys belonging to other workspaces. UUIDs alone do not establish authorisation.
 
-Для файлов и архивов нужны проверки предельного размера, формата, повреждённых файлов, path traversal, повторного импорта и очистки после сбоя. Для QR — стабильный URL, отказ камеры, неправильный/внешний код и отсутствие доступа. Для поиска — кириллица и регистр на каждой поддерживаемой СУБД.
+For files and archives, cover size limits, format, corrupt files, path traversal, repeated imports and cleanup after failure. For QR labels, cover URL stability, camera failure, invalid or external codes and denied access. Test Cyrillic text and case handling on every supported database.
 
-Изменения интерфейса проверяйте на узком экране, с клавиатурой, при увеличении и с осмысленными подписями полей. Автоматическая проверка доступности не заменяет ручную. Эмуляция браузера не подтверждает работу камеры настоящего телефона.
+Check interface changes on a narrow screen, with a keyboard and at higher zoom. Make sure field labels are meaningful. Include manual accessibility checks alongside automated ones. Browser emulation alone cannot verify a real phone camera.
 
-## Сообщения о проблемах
+## Reporting problems
 
-Укажите шаги воспроизведения, ожидаемое поведение, версию и обезличенный вывод. Не прикладывайте секреты, полный архив имущества, адреса хранения, фотографии документов или резервную копию базы. Для потенциальной уязвимости сначала согласуйте с владельцем приватный канал; не публикуйте реальные персональные данные как доказательство.
+Include steps to reproduce, expected behaviour, the version and sanitised output. Omit secrets, complete inventory archives, storage addresses, photos of documents and database backups. For a potential vulnerability, agree on a private channel with the owner first. Keep real personal data out of public reports.
 
-## Лицензия
+## Licence
 
-Владелец ещё не выбрал лицензию проекта. Не добавляйте лицензию от его имени и не предполагайте MIT по историческому badge. Сторонние компоненты должны сохранять требуемые notices и собственные лицензии.
+The owner has yet to choose a project licence. Leave that decision to the owner. A historical badge does not establish an MIT licence. Retain all required notices and licences for third-party components.

@@ -41,6 +41,7 @@ def main():
         django.setup()
         from django.contrib.auth import get_user_model
         from django.core.management import call_command
+        import qrcode
         from PIL import Image
         from workspaces.models import Workspace, Membership
         from inventory.models import Item, Container
@@ -79,7 +80,7 @@ def main():
                     browser = p.chromium.launch(
                         headless=True, **({"executable_path": executable} if executable else {})
                     )
-                    context = browser.new_context(viewport={"width": 390, "height": 844})
+                    context = browser.new_context(locale="ru-RU", viewport={"width": 390, "height": 844})
                     page = context.new_page()
                     errors = []
                     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -91,6 +92,23 @@ def main():
                         page.locator("main form button[type=submit]").first.click()
                         page.wait_for_url(lambda u: "/accounts/login/" not in str(u))
 
+                    def switch_language(label, code, key):
+                        url = page.url
+                        button = page.get_by_role("button", name=label, exact=True)
+                        assert button.is_visible()
+                        button.focus()
+                        button.press(key)
+                        page.locator(f'html[lang="{code}"]').wait_for()
+                        page.wait_for_load_state("load")
+                        assert button.get_attribute("aria-pressed") == "true"
+                        assert page.url == url
+
+                    page.goto(origin + "/accounts/login/?next=/spaces/")
+                    assert page.locator("html").get_attribute("lang") == "en"
+                    switch_language("Русский", "ru", "Enter")
+                    page.reload()
+                    assert page.locator("main h2").inner_text() == "Войти"
+                    switch_language("English", "en", "Space")
                     login("browser-owner")
                     page.goto(origin + "/spaces/add/")
                     page.locator("[name=name]").fill("Семейное пространство")
@@ -100,10 +118,10 @@ def main():
                     space = database_thread.submit(
                         lambda: Workspace.objects.get(memberships__user=owner)
                     ).result()
-                    page.get_by_role("link", name="Участники и доступ").click()
+                    page.get_by_role("link", name="Members and access").click()
                     assert page.locator("[name=role]").input_value() == Membership.Role.VIEWER
                     page.locator("[name=username]").fill(viewer.username)
-                    page.get_by_role("button", name="Сохранить доступ").click()
+                    page.get_by_role("button", name="Save access settings").click()
                     page.get_by_text(viewer.username, exact=True).wait_for()
                     membership = database_thread.submit(
                         lambda: Membership.objects.get(workspace=space, user=viewer)
@@ -122,7 +140,7 @@ def main():
                     page.locator("main form button[type=submit]").first.click()
                     page.wait_for_url("**/containers/*/")
                     box = database_thread.submit(lambda: Container.objects.get(workspace=space)).result()
-                    page.get_by_role("link", name="Добавить вещь").click()
+                    page.get_by_role("link", name="Add item").click()
                     assert page.locator("[name=container]").input_value() == str(box.pk)
                     page.locator("[name=name]").fill("Паспорт")
                     page.locator("[name=description]").fill("Частная заметка")
@@ -134,11 +152,21 @@ def main():
                     item = database_thread.submit(lambda: Item.objects.get(workspace=space)).result()
                     assert page.locator("h1").inner_text() == "Паспорт"
                     assert page.locator(".detail-photo").evaluate("(img)=>img.complete && img.naturalWidth>0")
-                    page.get_by_role("link", name="Изменить", exact=True).click()
+                    page.get_by_role("link", name="Edit", exact=True).click()
                     assert page.locator("[name=purchase_date]").input_value() == "2026-01-02"
-                    page.goto(origin + "/search/?q=паспорт")
+                    page.goto(origin + "/search/?q=паспорт#main")
                     assert page.locator(".item-card").count() == 1
                     assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+                    switch_language("Русский", "ru", "Space")
+                    assert page.locator("h1").inner_text() == "Ваши вещи"
+                    assert page.locator("[name=q]").input_value() == "паспорт"
+                    assert "Паспорт" in page.locator(".item-card").inner_text()
+                    for width in (320, 390, 768, 1080, 1440):
+                        page.set_viewport_size({"width": width, "height": 844})
+                        assert not page.evaluate("document.documentElement.scrollWidth>innerWidth"), width
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    switch_language("English", "en", "Enter")
+                    assert page.locator("h1").inner_text() == "Your items"
                     qr = page.request.get(origin + f"/item/{item.pk}/qr.png")
                     assert qr.status == 200
                     qrfile = temp / "label.png"
@@ -153,6 +181,18 @@ def main():
                         )
                         is None
                     )
+                    switch_language("Русский", "ru", "Enter")
+                    page.locator("#scanner-file").set_input_files(photo)
+                    page.get_by_text("Не удалось прочитать QR-код.", exact=False).wait_for(timeout=10000)
+                    # This valid PNG needs the rotated retry with html5-qrcode 2.3.8.
+                    # It should decode to an off-site label, then show the Russian warning.
+                    other_label = temp / "other-site.png"
+                    qrcode.make(
+                        "https://inventory.example.invalid/labels/item/86e3aed3-1553-5d23-8d61-2286215e65f1/"
+                    ).save(other_label)
+                    page.locator("#scanner-file").set_input_files(other_label)
+                    page.get_by_text("Этот код не является этикеткой с этого сайта.", exact=False).wait_for()
+                    switch_language("English", "en", "Space")
                     # Decode the actual generated PNG with the vendored library (no camera stub).
                     page.locator("#scanner-file").set_input_files(qrfile)
                     page.wait_for_url(origin + f"/item/{item.pk}/", timeout=15000)
@@ -174,19 +214,19 @@ def main():
                     page.goto(origin + "/")
                     archive = temp / "catalog.zip"
                     with page.expect_download() as download:
-                        page.get_by_role("link", name="Архив каталога").click()
+                        page.get_by_role("link", name="Catalog archive").click()
                     download.value.save_as(archive)
-                    page.get_by_role("link", name="Импорт каталога").click()
+                    page.get_by_role("link", name="Import catalog").click()
                     page.locator("[name=archive]").set_input_files(archive)
-                    page.get_by_role("button", name="Проверить архив").click()
-                    page.get_by_role("button", name="Подтвердить импорт").click()
+                    page.get_by_role("button", name="Check archive").click()
+                    page.get_by_role("button", name="Confirm import").click()
                     page.wait_for_url(origin + "/")
                     assert page.locator(".item-card").count() == 1
                     assert database_thread.submit(lambda: Workspace.objects.count()).result() == 2
                     assert not errors, errors
                     browser.close()
                 print(
-                    "PASS browser: login, workspace, viewer role, locations, container selection, purchase date, "
+                    "PASS browser: English/Russian keyboard switching, persistence, scanner errors, login, workspace, viewer role, locations, container selection, purchase date, "
                     "photo upload, Unicode search, private media, QR PNG file decode, label print page, "
                     "tenant isolation, mobile overflow, scanner URL validation and ZIP transfer."
                 )

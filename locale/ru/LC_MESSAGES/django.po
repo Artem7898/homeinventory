@@ -1,0 +1,1576 @@
+# Russian translations for HomeInventory.
+msgid ""
+msgstr ""
+"Project-Id-Version: HomeInventory\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: categories/apps.py:8 categories/models.py:13 inventory/templates/inventory/archive_import.html:17
+msgid "Categories"
+msgstr "Категории"
+
+#: categories/models.py:7 inventory/csv_export.py:25 locations/models.py:10 workspaces/models.py:13
+msgid "Name"
+msgstr "Название"
+
+#: categories/models.py:8
+msgid "Icon"
+msgstr "Иконка"
+
+#: categories/models.py:12 inventory/csv_export.py:25 inventory/forms.py:117 inventory/models.py:42 inventory/templates/inventory/item_detail.html:13 inventory/templates/inventory/item_list.html:13
+msgid "Category"
+msgstr "Категория"
+
+#: config/admin_messages.py:10
+msgid "Welcome back to"
+msgstr "С возвращением в"
+
+#: config/admin_messages.py:11
+msgid "Welcome"
+msgstr "Добро пожаловать"
+
+#: config/admin_messages.py:12
+msgid "Return to site"
+msgstr "Вернуться на сайт"
+
+#: config/admin_messages.py:13
+msgid "Go back"
+msgstr "Назад"
+
+#: config/admin_messages.py:14
+msgid "All applications"
+msgstr "Все приложения"
+
+#: config/admin_messages.py:15
+#, python-format
+msgid "Models in the %(name)s application"
+msgstr "Модели приложения «%(name)s»"
+
+#: config/admin_messages.py:16
+msgid "Search apps and models..."
+msgstr "Поиск по приложениям и моделям…"
+
+#: config/admin_messages.py:17
+msgid "Light"
+msgstr "Светлая"
+
+#: config/admin_messages.py:18
+msgid "Dark"
+msgstr "Тёмная"
+
+#: config/admin_messages.py:19
+msgid "System"
+msgstr "Системная"
+
+#: config/admin_messages.py:20
+msgid "Toggle password visibility"
+msgstr "Показать или скрыть пароль"
+
+#: config/admin_messages.py:21
+msgid "Forgotten your password or username?"
+msgstr "Забыли пароль или имя пользователя?"
+
+#: config/admin_messages.py:22
+msgid "You have been successfully logged out from the administration"
+msgstr "Вы вышли из панели управления"
+
+#: config/admin_messages.py:23
+msgid "After you've created a user, you’ll be able to edit more user options."
+msgstr "После создания пользователя можно изменить дополнительные настройки учётной записи."
+
+#: config/admin_messages.py:24
+msgid "Raw passwords are not stored, so there is no way to see this user’s password, but you can change the password using <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">this form</a>."
+msgstr "Пароли не хранятся в открытом виде. Чтобы изменить пароль пользователя, воспользуйтесь <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">этой формой</a>."
+
+#: config/admin_messages.py:27
+msgid "Available shortcuts"
+msgstr "Сочетания клавиш"
+
+#: config/admin_messages.py:28
+msgid "Changelist shortcuts"
+msgstr "Список записей"
+
+#: config/admin_messages.py:29
+msgid "Command tool shortcuts"
+msgstr "Панель команд"
+
+#: config/admin_messages.py:30
+msgid "Global shortcuts"
+msgstr "Общие сочетания"
+
+#: config/admin_messages.py:31
+msgid "Create new record"
+msgstr "Создать запись"
+
+#: config/admin_messages.py:32
+msgid "Navigate"
+msgstr "Навигация"
+
+#: config/admin_messages.py:33
+msgid "Open command tool"
+msgstr "Открыть панель команд"
+
+#: config/admin_messages.py:34
+msgid "Open selection"
+msgstr "Открыть выбранное"
+
+#: config/admin_messages.py:35
+msgid "Open selection in new tab"
+msgstr "Открыть выбранное в новой вкладке"
+
+#: config/admin_messages.py:36
+msgid "Open shortcuts list"
+msgstr "Показать сочетания клавиш"
+
+#: config/admin_messages.py:37
+msgid "Select"
+msgstr "Выбрать"
+
+#: config/admin_messages.py:38
+msgid "Toggle dark/light mode"
+msgstr "Сменить тему"
+
+#: config/admin_messages.py:39
+msgid "Toggle filter"
+msgstr "Показать или скрыть фильтр"
+
+#: config/admin_messages.py:40
+msgid "Toggle sidebar"
+msgstr "Показать или скрыть боковую панель"
+
+#: config/admin_messages.py:41
+msgid "Type to search"
+msgstr "Введите запрос"
+
+#: config/admin_messages.py:42
+msgid "Recent searches"
+msgstr "Недавние запросы"
+
+#: config/admin_messages.py:43
+msgid "Nothing matched your search"
+msgstr "По запросу ничего не найдено"
+
+#: config/admin_messages.py:46
+msgid "Apply Filters"
+msgstr "Применить фильтры"
+
+#: config/admin_messages.py:47
+msgid "Filters"
+msgstr "Фильтры"
+
+#: config/admin_messages.py:48
+msgid "Reset filters"
+msgstr "Сбросить фильтры"
+
+#: config/admin_messages.py:49
+msgid "No results found"
+msgstr "Ничего не найдено"
+
+#: config/admin_messages.py:50
+msgid "This page yielded into no results."
+msgstr "На этой странице нет записей."
+
+#: config/admin_messages.py:51
+msgid "No data"
+msgstr "Нет данных"
+
+#: config/admin_messages.py:52
+msgid "Click here to select the objects across all pages"
+msgstr "Выбрать объекты на всех страницах"
+
+#: config/admin_messages.py:53
+msgid "Run the selected action"
+msgstr "Выполнить выбранное действие"
+
+#: config/admin_messages.py:54
+msgid "Select action"
+msgstr "Выберите действие"
+
+#: config/admin_messages.py:55
+msgid "Select action to run"
+msgstr "Выберите действие для выполнения"
+
+#: config/admin_messages.py:56
+msgid "Select record"
+msgstr "Выбрать запись"
+
+#: config/admin_messages.py:57
+msgid "Select value"
+msgstr "Выберите значение"
+
+#: config/admin_messages.py:58
+msgid "General"
+msgstr "Основное"
+
+#: config/admin_messages.py:59
+msgid "Add row"
+msgstr "Добавить строку"
+
+#: config/admin_messages.py:60
+msgid "Submit"
+msgstr "Отправить"
+
+#: config/admin_messages.py:61
+msgid "Previous"
+msgstr "Назад"
+
+#: config/admin_messages.py:62
+msgid "Date"
+msgstr "Дата"
+
+#: config/admin_messages.py:63
+msgid "True"
+msgstr "Да"
+
+#: config/admin_messages.py:64
+msgid "False"
+msgstr "Нет"
+
+#: config/admin_messages.py:65
+msgid "Click to cancel"
+msgstr "Нажмите, чтобы отменить"
+
+#: config/admin_messages.py:66
+msgid "Click to download"
+msgstr "Нажмите, чтобы скачать"
+
+#: config/admin_messages.py:67
+msgid "Choose file to upload"
+msgstr "Выберите файл для загрузки"
+
+#: config/admin_messages.py:68
+msgid "Image preview"
+msgstr "Предпросмотр изображения"
+
+#: config/admin_messages.py:69
+msgid "Record picture"
+msgstr "Изображение записи"
+
+#: config/admin_messages.py:70
+msgid "This item will be deleted."
+msgstr "Эта запись будет удалена."
+
+#: config/admin_messages.py:71
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
+msgstr "Удалить объект «%(object_name)s» (%(escaped_object)s)? Вместе с ним будут удалены все перечисленные ниже связанные объекты."
+
+#: config/admin_messages.py:72
+#, python-format
+msgid "Deleting the %(object_name)s '%(escaped_object)s' would require deleting the following protected related objects:"
+msgstr "Для удаления объекта «%(object_name)s» (%(escaped_object)s) потребуется удалить перечисленные ниже защищённые связанные объекты."
+
+#: config/admin_messages.py:73
+#, python-format
+msgid "Deleting the %(object_name)s '%(escaped_object)s' would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Удаление объекта «%(object_name)s» (%(escaped_object)s) затронет связанные объекты. У вас нет прав на удаление объектов следующих типов."
+
+#: config/admin_messages.py:76
+msgid "Attempt Remaining"
+msgstr "— осталось попыток до блокировки"
+
+#: config/admin_messages.py:77
+msgid "Clean up expired attempts"
+msgstr "Удалить устаревшие записи о попытках входа"
+
+#: config/admin_messages.py:78
+msgid "Locked Out"
+msgstr "Вход заблокирован"
+
+#: config/admin_messages.py:79
+msgid "Not set"
+msgstr "Не задано"
+
+#: config/admin_messages.py:80
+msgid "Access Attempt"
+msgstr "Попытка входа"
+
+#: config/admin_messages.py:81
+msgid "Expires At"
+msgstr "Срок действия истекает"
+
+#: config/admin_messages.py:82
+msgid "HTTP Accept"
+msgstr "Заголовок HTTP Accept"
+
+#: config/admin_messages.py:83
+msgid "Session key hash (sha256)"
+msgstr "Хеш ключа сеанса (SHA-256)"
+
+#: config/admin_messages.py:84
+msgid "The time when access attempt expires and is no longer valid."
+msgstr "Время, после которого эта попытка входа перестаёт учитываться."
+
+#: config/admin_messages.py:85
+msgid "User Agent"
+msgstr "Агент пользователя"
+
+#: config/admin_messages.py:86
+msgid "access attempt expiration"
+msgstr "срок действия попытки входа"
+
+#: config/admin_messages.py:87
+msgid "access attempt expirations"
+msgstr "сроки действия попыток входа"
+
+#: config/admin_messages.py:91
+#, python-format
+msgid ""
+"\n"
+"            Found <span class=\"font-medium text-important\">%(counter)s</span> result in %(time)s seconds\n"
+"        "
+msgid_plural ""
+"\n"
+"            Found <span class=\"font-medium text-important\">%(counter)s</span> results in %(time)s seconds\n"
+"        "
+msgstr[0] ""
+"\n"
+"            Найдено <span class=\"font-medium text-important\">%(counter)s</span> совпадение за %(time)s с\n"
+"        "
+msgstr[1] ""
+"\n"
+"            Найдено <span class=\"font-medium text-important\">%(counter)s</span> совпадения за %(time)s с\n"
+"        "
+msgstr[2] ""
+"\n"
+"            Найдено <span class=\"font-medium text-important\">%(counter)s</span> совпадений за %(time)s с\n"
+"        "
+
+#: inventory/admin.py:7
+msgid "Export selected items to CSV"
+msgstr "Экспортировать выбранное в CSV"
+
+#: inventory/apps.py:8
+msgid "Inventory"
+msgstr "Инвентарь"
+
+#: inventory/archive.py:27
+#, python-format
+msgid "The archive exceeds %(maximum)s."
+msgstr "Архив больше %(maximum)s."
+
+#: inventory/archive.py:34
+#, python-format
+msgid "Invalid archive section “%(section)s”."
+msgstr "Недопустимый раздел архива «%(section)s»."
+
+#: inventory/archive.py:43
+#, python-format
+msgid "Duplicate or invalid ID in “%(section)s”."
+msgstr "Повторяющийся или неверный идентификатор в разделе «%(section)s»."
+
+#: inventory/archive.py:50
+msgid "Check the record names in the archive."
+msgstr "Проверьте названия записей архива."
+
+#: inventory/archive.py:52
+msgid "Invalid description."
+msgstr "Недопустимое описание."
+
+#: inventory/archive.py:65
+msgid "The archive contains too many files or duplicate filenames."
+msgstr "Слишком много файлов или повторяющиеся имена."
+
+#: inventory/archive.py:68
+#, python-format
+msgid "The uncompressed archive exceeds %(maximum)s."
+msgstr "Распакованный архив превышает %(maximum)s."
+
+#: inventory/archive.py:71
+msgid "Encrypted files and links are not allowed."
+msgstr "Зашифрованные файлы и ссылки запрещены."
+
+#: inventory/archive.py:73
+msgid "Invalid path in the archive."
+msgstr "Недопустимый путь в архиве."
+
+#: inventory/archive.py:78
+msgid "Invalid compression ratio."
+msgstr "Недопустимая степень сжатия."
+
+#: inventory/archive.py:81
+msgid "The archive manifest is too large."
+msgstr "Описание архива слишком велико."
+
+#: inventory/archive.py:84
+msgid "Unsupported archive version."
+msgstr "Неподдерживаемая версия архива."
+
+#: inventory/archive.py:92
+msgid "The workspace name is missing or invalid."
+msgstr "Название пространства отсутствует или указано неверно."
+
+#: inventory/archive.py:94
+msgid "Unknown workspace type."
+msgstr "Неизвестный тип пространства."
+
+#: inventory/archive.py:99
+msgid "Invalid category icon."
+msgstr "Неверная иконка категории."
+
+#: inventory/archive.py:104
+msgid "Invalid price format."
+msgstr "Неверный формат цены."
+
+#: inventory/archive.py:109
+msgid "Invalid purchase date."
+msgstr "Неверная дата покупки."
+
+#: inventory/archive.py:122
+msgid "The archive refers to a missing record."
+msgstr "В архиве есть ссылка на отсутствующую запись."
+
+#: inventory/archive.py:124
+msgid "An item cannot be assigned to both a container and a location."
+msgstr "Нельзя одновременно выбрать для вещи контейнер и место."
+
+#: inventory/archive.py:130
+msgid "The location hierarchy contains a cycle or is too deep."
+msgstr "Цикл или слишком глубокая иерархия мест."
+
+#: inventory/archive.py:144
+msgid "Invalid photo metadata."
+msgstr "Неверное описание фотографии."
+
+#: inventory/archive.py:146
+msgid "Duplicate photo in the archive."
+msgstr "Повтор фотографии в архиве."
+
+#: inventory/archive.py:150
+msgid "The photo checksum does not match."
+msgstr "Контрольная сумма фотографии не совпадает."
+
+#: inventory/archive.py:156
+msgid "The archive contains files missing from its manifest."
+msgstr "В архиве есть неописанные файлы."
+
+#: inventory/archive.py:170
+msgid "The archive is damaged or unsupported."
+msgstr "Повреждённый или неподдерживаемый архив."
+
+#: inventory/archive.py:224
+#, python-format
+msgid "The photos exceed the %(maximum)s catalog archive limit. Use a server backup."
+msgstr "Фотографии превышают лимит веб-архива %(maximum)s. Используйте серверную резервную копию."
+
+#: inventory/archive.py:238
+msgid "Too many records for a catalog archive."
+msgstr "Слишком много записей для веб-архива."
+
+#: inventory/archive.py:257
+msgid "The previously imported archive is no longer available."
+msgstr "Ранее импортированный архив больше не доступен."
+
+#: inventory/archive_views.py:26
+msgid "Catalog ZIP archive"
+msgstr "ZIP-архив каталога"
+
+#: inventory/archive_views.py:32
+#, python-format
+msgid "Upload a ZIP file up to %(maximum)s. Confirm the import within 10 minutes."
+msgstr "ZIP до %(maximum)s. Подтвердите импорт в течение 10 минут."
+
+#: inventory/archive_views.py:41
+msgid "The temporary import directory is unavailable. Contact your administrator."
+msgstr "Каталог временного импорта недоступен. Обратитесь к оператору."
+
+#: inventory/archive_views.py:62
+msgid "Unable to read the photos. Check the storage."
+msgstr "Не удалось прочитать фотографии. Проверьте хранилище."
+
+#: inventory/archive_views.py:82
+msgid "This confirmation belongs to another session."
+msgstr "Подтверждение принадлежит другому сеансу."
+
+#: inventory/archive_views.py:85
+msgid "Invalid confirmation."
+msgstr "Недопустимое подтверждение."
+
+#: inventory/archive_views.py:89
+msgid "The archive checksum does not match."
+msgstr "Контрольная сумма архива не совпадает."
+
+#: inventory/archive_views.py:97
+msgid "Catalog imported."
+msgstr "Каталог импортирован."
+
+#: inventory/archive_views.py:99
+msgid "This archive was already imported. The existing workspace is now open."
+msgstr "Этот архив уже был импортирован. Открыто существующее пространство."
+
+#: inventory/archive_views.py:135
+msgid "The archive or confirmation is invalid. Upload the file again."
+msgstr "Архив или подтверждение недействительны. Загрузите файл заново."
+
+#: inventory/csv_export.py:25 inventory/models.py:19 inventory/models.py:41 locations/models.py:11
+msgid "Description"
+msgstr "Описание"
+
+#: inventory/csv_export.py:25 inventory/forms.py:118 inventory/models.py:20 inventory/models.py:43 inventory/templates/inventory/item_detail.html:12 inventory/templates/inventory/item_list.html:14 locations/models.py:16
+msgid "Location"
+msgstr "Место"
+
+#: inventory/csv_export.py:25 inventory/forms.py:119 inventory/models.py:26 inventory/models.py:44 inventory/models.py:89 inventory/templates/inventory/container_detail.html:6 inventory/templates/inventory/labels.html:7 inventory/templates/inventory/scanner.html:8
+msgid "Container"
+msgstr "Контейнер"
+
+#: inventory/csv_export.py:25 inventory/models.py:46 inventory/templates/inventory/item_detail.html:15
+msgid "Price"
+msgstr "Цена"
+
+#: inventory/csv_export.py:25 inventory/models.py:45 inventory/templates/inventory/item_detail.html:14
+msgid "Purchase date"
+msgstr "Дата покупки"
+
+#: inventory/forms.py:24
+msgid "The photo exceeds the 10 MB limit."
+msgstr "Фото превышает допустимый размер (10 МБ)."
+
+#: inventory/forms.py:30
+msgid "Upload a JPEG, PNG or WebP photo."
+msgstr "Загрузите фото JPEG, PNG или WebP."
+
+#: inventory/forms.py:32
+msgid "The photo resolution is too high."
+msgstr "Слишком большое разрешение фотографии."
+
+#: inventory/forms.py:39
+msgid "This file is not a safe image."
+msgstr "Файл не является безопасным изображением."
+
+#: inventory/forms.py:57 inventory/forms.py:85 inventory/forms.py:130
+msgid "Expected version"
+msgstr "Ожидаемая версия"
+
+#: inventory/forms.py:78 inventory/models.py:68
+msgid "Choose either a location or a container."
+msgstr "Выберите место или контейнер, а не оба сразу."
+
+#: inventory/forms.py:80 inventory/forms.py:99
+msgid "Refresh the page before saving."
+msgstr "Обновите страницу перед сохранением."
+
+#: inventory/forms.py:116
+msgid "Search"
+msgstr "Поиск"
+
+#: inventory/forms.py:129 inventory/models.py:91
+msgid "New location"
+msgstr "Новое место"
+
+#: inventory/forms.py:140 inventory/models.py:104
+msgid "Borrower"
+msgstr "Кому выдать"
+
+#: inventory/forms.py:141 inventory/models.py:107
+msgid "Due date"
+msgstr "Вернуть до"
+
+#: inventory/forms.py:154 inventory/models.py:126
+msgid "Public title"
+msgstr "Публичное название"
+
+#: inventory/forms.py:154 inventory/models.py:127
+msgid "Public description"
+msgstr "Публичное описание"
+
+#: inventory/forms.py:154
+msgid "Enable public link"
+msgstr "Разрешить просмотр по публичной ссылке"
+
+#: inventory/forms.py:155
+msgid "Leave out addresses, contact details and private notes. Only this title and description will be public."
+msgstr "Не указывайте адрес, контакты и личные заметки. Публикуются только эти название и описание."
+
+#: inventory/management/commands/assign_workspace_owner.py:11
+msgid "Assign a workspace owner explicitly. Only the server operator should run this command."
+msgstr "Явно назначить владельца пространства. Выполнять только оператору сервера."
+
+#: inventory/management/commands/assign_workspace_owner.py:23
+msgid "Workspace or active user not found."
+msgstr "Пространство или активный пользователь не найдены."
+
+#: inventory/management/commands/assign_workspace_owner.py:26
+#, python-format
+msgid "Owner assigned to workspace %(workspace)s."
+msgstr "Владелец назначен для пространства %(workspace)s."
+
+#: inventory/management/commands/backup_inventory.py:33
+#, python-format
+msgid "Unsupported file or link in media “%(name)s”."
+msgstr "Неподдерживаемый файл или ссылка в media «%(name)s»."
+
+#: inventory/management/commands/backup_inventory.py:40
+msgid "Back up SQLite and media after stopping all processes that write data."
+msgstr "Создать резервную копию SQLite и media после остановки записывающих процессов."
+
+#: inventory/management/commands/backup_inventory.py:50
+msgid "This command requires a file-based SQLite database. For PostgreSQL, run pg_dump and copy MEDIA_ROOT in maintenance mode."
+msgstr "Команда поддерживает файловую SQLite. Для PostgreSQL используйте pg_dump и копию MEDIA_ROOT в режиме обслуживания."
+
+#: inventory/management/commands/backup_inventory.py:57
+msgid "Database file not found."
+msgstr "Файл базы данных отсутствует."
+
+#: inventory/management/commands/backup_inventory.py:60
+msgid "Store the archive separately from the database and outside the media directory."
+msgstr "Архив должен находиться вне базы данных и media."
+
+#: inventory/management/commands/backup_inventory.py:77
+msgid "Too many files to restore from a ZIP archive."
+msgstr "Слишком много файлов для восстановления из ZIP."
+
+#: inventory/management/commands/backup_inventory.py:91
+msgid "The file manifest is too large to restore from a ZIP archive."
+msgstr "Описание файлов слишком велико для восстановления из ZIP."
+
+#: inventory/management/commands/backup_inventory.py:95
+msgid "Backup created. Keep it private because it contains user accounts and personal files."
+msgstr "Резервная копия создана. Храните её в защищённом месте, так как она содержит учётные записи и личные файлы."
+
+#: inventory/management/commands/restore_inventory.py:22
+msgid "Verify and restore an offline backup to new paths without replacing existing data."
+msgstr "Проверить и восстановить резервную копию в новые пути без замены существующих данных."
+
+#: inventory/management/commands/restore_inventory.py:35
+msgid "Choose new database and media paths. Existing paths cannot be overwritten."
+msgstr "Укажите новые пути для базы и media. Перезапись существующих путей запрещена."
+
+#: inventory/management/commands/restore_inventory.py:38
+msgid "The database and media paths must not overlap."
+msgstr "Пути базы и media не должны пересекаться."
+
+#: inventory/management/commands/restore_inventory.py:55
+msgid "Invalid size or duplicate files."
+msgstr "Недопустимый размер или повторяющиеся файлы."
+
+#: inventory/management/commands/restore_inventory.py:66
+msgid "The backup contains an invalid path, a link or an encrypted file."
+msgstr "В резервной копии есть недопустимый путь, ссылка или зашифрованный файл."
+
+#: inventory/management/commands/restore_inventory.py:71
+msgid "Unknown file in the backup."
+msgstr "Неизвестный файл в резервной копии."
+
+#: inventory/management/commands/restore_inventory.py:73
+msgid "The manifest is too large."
+msgstr "Манифест слишком велик."
+
+#: inventory/management/commands/restore_inventory.py:76
+msgid "The manifest must be an object."
+msgstr "Манифест должен быть объектом."
+
+#: inventory/management/commands/restore_inventory.py:78
+msgid "Unknown backup format."
+msgstr "Неизвестный формат резервной копии."
+
+#: inventory/management/commands/restore_inventory.py:86
+msgid "Invalid file metadata."
+msgstr "Неверные сведения о файлах."
+
+#: inventory/management/commands/restore_inventory.py:88
+msgid "The files do not match the manifest."
+msgstr "Набор файлов не совпадает с манифестом."
+
+#: inventory/management/commands/restore_inventory.py:105
+msgid "Size limit exceeded."
+msgstr "Превышен лимит размера."
+
+#: inventory/management/commands/restore_inventory.py:108
+msgid "The checksum or file size does not match."
+msgstr "Контрольная сумма или размер не совпадают."
+
+#: inventory/management/commands/restore_inventory.py:111
+msgid "SQLite integrity_check failed."
+msgstr "SQLite integrity_check не пройден."
+
+#: inventory/management/commands/restore_inventory.py:124
+msgid "Backup verified and restored to new paths. Stop the application before switching paths."
+msgstr "Резервная копия проверена и восстановлена в новые пути. Остановите приложение перед переключением настроек."
+
+#: inventory/models.py:18
+msgid "Container name"
+msgstr "Название контейнера"
+
+#: inventory/models.py:21 inventory/models.py:52
+msgid "Label ID"
+msgstr "Идентификатор этикетки"
+
+#: inventory/models.py:22 inventory/models.py:53
+msgid "Version"
+msgstr "Версия"
+
+#: inventory/models.py:27 inventory/templates/inventory/archive_import.html:19 inventory/templates/inventory/base.html:22 inventory/templates/inventory/container_detail.html:5 inventory/templates/inventory/container_list.html:3 inventory/templates/inventory/container_list.html:5
+msgid "Containers"
+msgstr "Контейнеры"
+
+#: inventory/models.py:40
+msgid "Item name"
+msgstr "Название вещи"
+
+#: inventory/models.py:47
+msgid "Photo"
+msgstr "Фото"
+
+#: inventory/models.py:49
+msgid "Legacy QR code"
+msgstr "Старый QR-код"
+
+#: inventory/models.py:50 inventory/models.py:93 workspaces/models.py:15
+msgid "Created"
+msgstr "Создано"
+
+#: inventory/models.py:51
+msgid "Updated"
+msgstr "Обновлено"
+
+#: inventory/models.py:54
+msgid "Search text"
+msgstr "Текст для поиска"
+
+#: inventory/models.py:57 inventory/models.py:88 inventory/models.py:103 inventory/models.py:124 inventory/templates/inventory/labels.html:8 inventory/templates/inventory/scanner.html:8
+msgid "Item"
+msgstr "Вещь"
+
+#: inventory/models.py:58 inventory/templates/inventory/archive_import.html:20 inventory/templates/inventory/base.html:21 inventory/templates/inventory/item_list.html:3
+msgid "Items"
+msgstr "Вещи"
+
+#: inventory/models.py:90
+msgid "Previous location"
+msgstr "Прежнее место"
+
+#: inventory/models.py:92
+msgid "Moved by"
+msgstr "Кто переместил"
+
+#: inventory/models.py:96
+msgid "Movement"
+msgstr "Перемещение"
+
+#: inventory/models.py:97
+msgid "Movements"
+msgstr "Перемещения"
+
+#: inventory/models.py:105
+msgid "Lent by"
+msgstr "Кто выдал"
+
+#: inventory/models.py:106
+msgid "Lent on"
+msgstr "Дата выдачи"
+
+#: inventory/models.py:108
+msgid "Returned on"
+msgstr "Дата возврата"
+
+#: inventory/models.py:111
+msgid "Loan"
+msgstr "Выдача"
+
+#: inventory/models.py:112
+msgid "Loans"
+msgstr "Выдачи"
+
+#: inventory/models.py:120
+msgid "The borrower must be a member of this workspace."
+msgstr "Получатель должен быть участником этого пространства."
+
+#: inventory/models.py:125
+msgid "Public link token"
+msgstr "Токен публичной ссылки"
+
+#: inventory/models.py:128
+msgid "Published"
+msgstr "Опубликовано"
+
+#: inventory/models.py:131 inventory/templates/inventory/public_listing.html:5 inventory/views.py:329
+msgid "Public listing"
+msgstr "Публичная карточка"
+
+#: inventory/models.py:132
+msgid "Public listings"
+msgstr "Публичные карточки"
+
+#: inventory/services.py:14
+msgid "You do not have permission to edit this workspace."
+msgstr "Недостаточно прав для изменения пространства."
+
+#: inventory/services.py:21
+msgid "Another member has changed this record. Refresh the page."
+msgstr "Запись уже изменена другим участником. Обновите страницу."
+
+#: inventory/services.py:60
+msgid "This item is already on loan. Mark it as returned first."
+msgstr "Вещь уже выдана. Сначала оформите возврат."
+
+#: inventory/services.py:67
+msgid "Another member has already lent this item."
+msgstr "Вещь уже выдана другим участником."
+
+#: inventory/templates/404.html:3 inventory/templates/404.html:4 inventory/views.py:388
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+#: inventory/templates/404.html:4
+msgid "This link may be out of date, or you may not have access to this workspace."
+msgstr "Возможно, ссылка устарела или у вас нет доступа к этому пространству."
+
+#: inventory/templates/404.html:4 inventory/templates/inventory/error.html:4
+msgid "Go to catalog"
+msgstr "В каталог"
+
+#: inventory/templates/inventory/archive_import.html:3 inventory/templates/inventory/archive_import.html:7 inventory/templates/inventory/base.html:25
+msgid "Import catalog"
+msgstr "Импорт каталога"
+
+#: inventory/templates/inventory/archive_import.html:8
+msgid "The first time you import this file, you become the owner of a new private workspace. Uploading the same file again opens the previously imported workspace. Existing items stay unchanged."
+msgstr "При первом импорте вы станете владельцем нового приватного пространства. Повторная загрузка того же файла откроет ранее импортированное пространство. Существующие вещи не изменятся."
+
+#: inventory/templates/inventory/archive_import.html:9
+msgid "The ZIP contains the catalog and photos. Members, loans, movement history and public listings stay in the original workspace. Print new labels for the imported copy."
+msgstr "В ZIP входят каталог и фотографии. Участники, выдачи, история перемещений и публикации не переносятся. Для новой копии напечатайте новые этикетки."
+
+#: inventory/templates/inventory/archive_import.html:14
+msgid "Review the contents"
+msgstr "Проверьте содержимое"
+
+#: inventory/templates/inventory/archive_import.html:16 inventory/templates/inventory/base.html:41 workspaces/models.py:20 workspaces/models.py:33 workspaces/models.py:53
+msgid "Workspace"
+msgstr "Пространство"
+
+#: inventory/templates/inventory/archive_import.html:18 locations/apps.py:8 locations/models.py:17
+msgid "Locations"
+msgstr "Места"
+
+#: inventory/templates/inventory/archive_import.html:26
+msgid "Confirm import"
+msgstr "Подтвердить импорт"
+
+#: inventory/templates/inventory/archive_import.html:34
+msgid "Check archive"
+msgstr "Проверить архив"
+
+#: inventory/templates/inventory/base.html:8 inventory/templates/inventory/item_list.html:6
+msgid "Everything in its place"
+msgstr "Всё на своём месте"
+
+#: inventory/templates/inventory/base.html:15
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+#: inventory/templates/inventory/base.html:20
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+#: inventory/templates/inventory/base.html:23
+msgid "Scan"
+msgstr "Сканировать"
+
+#: inventory/templates/inventory/base.html:24 workspaces/apps.py:8 workspaces/models.py:21 workspaces/templates/workspaces/members.html:5 workspaces/templates/workspaces/workspace_form.html:5 workspaces/templates/workspaces/workspace_list.html:3
+msgid "Workspaces"
+msgstr "Пространства"
+
+#: inventory/templates/inventory/base.html:32
+#, python-format
+msgid "Sign out of %(username)s"
+msgstr "Выйти из аккаунта %(username)s"
+
+#: inventory/templates/inventory/base.html:32
+msgid "Sign out"
+msgstr "Выйти"
+
+#: inventory/templates/inventory/base.html:42 workspaces/templates/workspaces/members.html:5
+msgid "Members and access"
+msgstr "Участники и доступ"
+
+#: inventory/templates/inventory/base.html:47
+msgid "Find your things. Stay organized. Share on your terms."
+msgstr "Найти вещь. Сохранить порядок. Поделиться осознанно."
+
+#: inventory/templates/inventory/container_detail.html:6 inventory/templates/inventory/container_list.html:6 inventory/templates/inventory/includes/item_card.html:8
+msgid "No location selected"
+msgstr "Место не выбрано"
+
+#: inventory/templates/inventory/container_detail.html:6 inventory/templates/inventory/item_detail.html:6
+msgid "Edit"
+msgstr "Изменить"
+
+#: inventory/templates/inventory/container_detail.html:9
+msgid "Container label"
+msgstr "Этикетка контейнера"
+
+#: inventory/templates/inventory/container_detail.html:9 inventory/templates/inventory/labels.html:7
+#, python-format
+msgid "QR code for container %(name)s"
+msgstr "QR-код контейнера %(name)s"
+
+#: inventory/templates/inventory/container_detail.html:9
+msgid "Scan the code and sign in to see what is inside."
+msgstr "Сканирование открывает содержимое после входа."
+
+#: inventory/templates/inventory/container_detail.html:9 inventory/templates/inventory/item_detail.html:18
+msgid "Download QR code"
+msgstr "Скачать QR"
+
+#: inventory/templates/inventory/container_detail.html:10 inventory/views.py:202
+msgid "Move container"
+msgstr "Переместить контейнер"
+
+#: inventory/templates/inventory/container_detail.html:10
+msgid "This changes the location of every item inside."
+msgstr "Место изменится для всех вещей внутри."
+
+#: inventory/templates/inventory/container_detail.html:10
+msgid "Move"
+msgstr "Переместить"
+
+#: inventory/templates/inventory/container_detail.html:12
+msgid "Inside this container"
+msgstr "Внутри контейнера"
+
+#: inventory/templates/inventory/container_detail.html:12 inventory/templates/inventory/item_list.html:7 inventory/templates/inventory/item_list.html:38 inventory/templates/inventory/labels.html:9 inventory/views.py:107
+msgid "Add item"
+msgstr "Добавить вещь"
+
+#: inventory/templates/inventory/container_detail.html:13
+msgid "This container is empty."
+msgstr "Пока здесь нет вещей."
+
+#: inventory/templates/inventory/container_detail.html:15 inventory/templates/inventory/item_detail.html:27
+msgid "Movement history"
+msgstr "История перемещений"
+
+#: inventory/templates/inventory/container_detail.html:15 inventory/templates/inventory/item_detail.html:27
+msgid "No previous location"
+msgstr "Место не было указано"
+
+#: inventory/templates/inventory/container_detail.html:15 inventory/templates/inventory/item_detail.html:27
+msgid "No location specified"
+msgstr "Место не указано"
+
+#: inventory/templates/inventory/container_detail.html:15 inventory/templates/inventory/item_detail.html:27
+msgid "Member"
+msgstr "Участник"
+
+#: inventory/templates/inventory/container_list.html:5
+msgid "Boxes, drawers and kits"
+msgstr "Коробки, ящики, наборы"
+
+#: inventory/templates/inventory/container_list.html:5
+msgid "Group items together and move them in one step."
+msgstr "Объединяйте вещи и перемещайте их вместе."
+
+#: inventory/templates/inventory/container_list.html:5 inventory/templates/inventory/container_list.html:6 inventory/views.py:167
+msgid "Add container"
+msgstr "Добавить контейнер"
+
+#: inventory/templates/inventory/container_list.html:6
+msgid "One label for everything inside"
+msgstr "Одна этикетка — всё содержимое"
+
+#: inventory/templates/inventory/container_list.html:6
+msgid "Create a container for a box of seasonal items, a toolbox or a shared kit."
+msgstr "Создайте контейнер для коробки с сезонными вещами, ящика инструментов или набора для общего пользования."
+
+#: inventory/templates/inventory/error.html:3 inventory/templates/inventory/error.html:4
+msgid "Could not open this page"
+msgstr "Не удалось открыть страницу"
+
+#: inventory/templates/inventory/error.html:4
+msgid "Error"
+msgstr "Ошибка"
+
+#: inventory/templates/inventory/error.html:4
+msgid "Try again or return to the catalog."
+msgstr "Попробуйте ещё раз или вернитесь в каталог."
+
+#: inventory/templates/inventory/form.html:5 inventory/templates/inventory/item_list.html:32
+msgid "Back"
+msgstr "Назад"
+
+#: inventory/templates/inventory/form.html:8
+msgid "Save"
+msgstr "Сохранить"
+
+#: inventory/templates/inventory/form.html:8 workspaces/templates/workspaces/workspace_form.html:5
+msgid "Cancel"
+msgstr "Отмена"
+
+#: inventory/templates/inventory/includes/fields.html:6
+msgid "(required)"
+msgstr "(обязательно)"
+
+#: inventory/templates/inventory/item_detail.html:5
+msgid "Item catalog"
+msgstr "Каталог вещей"
+
+#: inventory/templates/inventory/item_detail.html:6
+msgid "Item details"
+msgstr "Карточка вещи"
+
+#: inventory/templates/inventory/item_detail.html:12
+msgid "Not selected"
+msgstr "Не выбрано"
+
+#: inventory/templates/inventory/item_detail.html:13
+msgid "Uncategorized"
+msgstr "Без категории"
+
+#: inventory/templates/inventory/item_detail.html:14 inventory/templates/inventory/item_detail.html:15
+msgid "Not specified"
+msgstr "Не указана"
+
+#: inventory/templates/inventory/item_detail.html:18
+msgid "Item label"
+msgstr "Этикетка вещи"
+
+#: inventory/templates/inventory/item_detail.html:18 inventory/templates/inventory/labels.html:8
+#, python-format
+msgid "QR code for item %(name)s"
+msgstr "QR-код вещи %(name)s"
+
+#: inventory/templates/inventory/item_detail.html:18
+msgid "This code opens the item page. Only workspace members can view it."
+msgstr "Код открывает эту карточку. Доступ остаётся только у участников пространства."
+
+#: inventory/templates/inventory/item_detail.html:18 inventory/templates/inventory/item_list.html:19 inventory/templates/inventory/labels.html:5
+msgid "Printable labels"
+msgstr "Печатные этикетки"
+
+#: inventory/templates/inventory/item_detail.html:20
+msgid "Loans and returns"
+msgstr "Выдача и возврат"
+
+#: inventory/templates/inventory/item_detail.html:21
+#, python-format
+msgid "On loan to <strong>%(borrower)s</strong>."
+msgstr "Сейчас у <strong>%(borrower)s</strong>."
+
+#: inventory/templates/inventory/item_detail.html:21
+#, python-format
+msgid "Due by %(due_date)s."
+msgstr "Вернуть до %(due_date)s."
+
+#: inventory/templates/inventory/item_detail.html:21
+msgid "Mark returned"
+msgstr "Отметить возврат"
+
+#: inventory/templates/inventory/item_detail.html:22
+msgid "This item is available."
+msgstr "Вещь не выдана."
+
+#: inventory/templates/inventory/item_detail.html:22
+msgid "Lend"
+msgstr "Выдать участнику"
+
+#: inventory/templates/inventory/item_detail.html:24
+msgid "Share a description"
+msgstr "Поделиться описанием"
+
+#: inventory/templates/inventory/item_detail.html:24
+msgid "Only the title and description below will be public. The photo, price, storage location and personal notes stay private. Keep addresses and personal information out of the public description."
+msgstr "Опубликуются только указанные ниже название и описание. Фото, стоимость, место хранения и личные заметки останутся закрытыми. Не добавляйте в публичное описание адреса и личные данные."
+
+#: inventory/templates/inventory/item_detail.html:24
+msgid "Save listing"
+msgstr "Сохранить публикацию"
+
+#: inventory/templates/inventory/item_detail.html:24
+msgid "Open public listing"
+msgstr "Открыть публичное описание"
+
+#: inventory/templates/inventory/item_detail.html:25
+msgid "Delete item"
+msgstr "Удалить вещь"
+
+#: inventory/templates/inventory/item_detail.html:25
+msgid "This will remove the item from the catalog. Make sure you no longer need the record."
+msgstr "Карточка будет удалена из каталога. Убедитесь, что вещь не нужна в учёте."
+
+#: inventory/templates/inventory/item_detail.html:25
+msgid "Delete this item from the catalog?"
+msgstr "Удалить эту вещь из каталога?"
+
+#: inventory/templates/inventory/item_list.html:6
+msgid "Your items"
+msgstr "Ваши вещи"
+
+#: inventory/templates/inventory/item_list.html:6
+msgid "Find an item and see where it is stored."
+msgstr "Найдите нужное и посмотрите, где оно хранится."
+
+#: inventory/templates/inventory/item_list.html:10
+msgid "Search items"
+msgstr "Поиск вещей"
+
+#: inventory/templates/inventory/item_list.html:12
+msgid "What are you looking for?"
+msgstr "Что найти?"
+
+#: inventory/templates/inventory/item_list.html:12
+msgid "For example, a passport or a drill"
+msgstr "Например, паспорт или дрель"
+
+#: inventory/templates/inventory/item_list.html:13
+msgid "All categories"
+msgstr "Все категории"
+
+#: inventory/templates/inventory/item_list.html:14
+msgid "All locations"
+msgstr "Все места"
+
+#: inventory/templates/inventory/item_list.html:16
+msgid "Find"
+msgstr "Найти"
+
+#: inventory/templates/inventory/item_list.html:16
+msgid "Reset"
+msgstr "Сбросить"
+
+#: inventory/templates/inventory/item_list.html:18
+msgid "Catalog actions"
+msgstr "Действия с каталогом"
+
+#: inventory/templates/inventory/item_list.html:20
+msgid "Download all items as CSV"
+msgstr "Скачать все вещи в CSV"
+
+#: inventory/templates/inventory/item_list.html:21
+msgid "Catalog archive"
+msgstr "Архив каталога"
+
+#: inventory/templates/inventory/item_list.html:23 inventory/views.py:219
+msgid "Add location"
+msgstr "Добавить место"
+
+#: inventory/templates/inventory/item_list.html:24 inventory/views.py:224
+msgid "Add category"
+msgstr "Добавить категорию"
+
+#: inventory/templates/inventory/item_list.html:28
+#, python-format
+msgid "Results (%(count)s)"
+msgstr "Найдено: %(count)s"
+
+#: inventory/templates/inventory/item_list.html:31
+msgid "Catalog pages"
+msgstr "Страницы каталога"
+
+#: inventory/templates/inventory/item_list.html:33
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "Страница %(current)s из %(total)s"
+
+#: inventory/templates/inventory/item_list.html:34
+msgid "Next"
+msgstr "Далее"
+
+#: inventory/templates/inventory/item_list.html:38
+msgid "No items found"
+msgstr "Ничего не найдено"
+
+#: inventory/templates/inventory/item_list.html:38
+msgid "Start with your first item"
+msgstr "Порядок начинается с первой вещи"
+
+#: inventory/templates/inventory/item_list.html:38
+msgid "Try a different name or reset the filters."
+msgstr "Попробуйте другое название или сбросьте фильтры."
+
+#: inventory/templates/inventory/item_list.html:38
+msgid "Enter a name, choose a location and add a photo if you like."
+msgstr "Добавьте название, выберите место и при желании прикрепите фото."
+
+#: inventory/templates/inventory/item_list.html:41
+msgid "Create your workspace"
+msgstr "Создайте своё пространство"
+
+#: inventory/templates/inventory/item_list.html:41
+msgid "Give your home, workshop or group a separate catalog that only members can access."
+msgstr "Дом, мастерская или группа — отдельный каталог с доступом только для участников."
+
+#: inventory/templates/inventory/item_list.html:41 workspaces/templates/workspaces/workspace_form.html:5 workspaces/templates/workspaces/workspace_list.html:5 workspaces/templates/workspaces/workspace_list.html:6 workspaces/views.py:35
+msgid "Create workspace"
+msgstr "Создать пространство"
+
+#: inventory/templates/inventory/labels.html:3
+msgid "Labels"
+msgstr "Этикетки"
+
+#: inventory/templates/inventory/labels.html:5
+msgid "Organize your space"
+msgstr "Порядок в физическом мире"
+
+#: inventory/templates/inventory/labels.html:5
+msgid "Scan a QR code to open the page after signing in. You can also enter the short code in the scanner."
+msgstr "QR открывает карточку после входа. Короткий код можно ввести в сканере вручную."
+
+#: inventory/templates/inventory/labels.html:5
+msgid "Print"
+msgstr "Распечатать"
+
+#: inventory/templates/inventory/labels.html:9
+msgid "No labels yet"
+msgstr "Пока нет этикеток"
+
+#: inventory/templates/inventory/labels.html:9
+msgid "Add an item or container to see its code here."
+msgstr "Добавьте вещь или контейнер — их коды появятся здесь."
+
+#: inventory/templates/inventory/public_listing.html:5
+msgid "The owner shared only this description. The rest of the catalog is private."
+msgstr "Владелец разрешил показать только это описание. Остальные данные каталога закрыты."
+
+#: inventory/templates/inventory/scanner.html:3 inventory/templates/inventory/scanner.html:5
+msgid "Scan a label"
+msgstr "Сканировать этикетку"
+
+#: inventory/templates/inventory/scanner.html:5
+msgid "Find an item or container"
+msgstr "Найти содержимое"
+
+#: inventory/templates/inventory/scanner.html:5
+msgid "Point the camera at the QR code on an item or container. The camera starts only when you press the button."
+msgstr "Наведите камеру на QR вещи или контейнера. Камера включится только после нажатия кнопки."
+
+#: inventory/templates/inventory/scanner.html:7
+msgid "Scan with your camera"
+msgstr "Через камеру"
+
+#: inventory/templates/inventory/scanner.html:7
+msgid "Camera is off."
+msgstr "Камера выключена."
+
+#: inventory/templates/inventory/scanner.html:7
+msgid "Start camera"
+msgstr "Включить камеру"
+
+#: inventory/templates/inventory/scanner.html:7
+msgid "Stop"
+msgstr "Остановить"
+
+#: inventory/templates/inventory/scanner.html:7
+msgid "Or upload a QR code image"
+msgstr "Или загрузите изображение QR"
+
+#: inventory/templates/inventory/scanner.html:7
+msgid "Your device processes the image locally."
+msgstr "Изображение обрабатывается на этом устройстве."
+
+#: inventory/templates/inventory/scanner.html:8
+msgid "Enter a code manually"
+msgstr "Ввести код вручную"
+
+#: inventory/templates/inventory/scanner.html:8
+msgid "Enter the eight characters on the label, the full code or a link. You can use this option if the camera is unavailable."
+msgstr "Введите восемь символов с этикетки, полный код или ссылку. Это поможет, если камера недоступна."
+
+#: inventory/templates/inventory/scanner.html:8
+msgid "Label type"
+msgstr "Тип этикетки"
+
+#: inventory/templates/inventory/scanner.html:8
+msgid "Code or link"
+msgstr "Код или ссылка"
+
+#: inventory/templates/inventory/scanner.html:8
+msgid "For example, a1b2c3d4"
+msgstr "Например, a1b2c3d4"
+
+#: inventory/templates/inventory/scanner.html:8 workspaces/templates/workspaces/workspace_list.html:6
+msgid "Open"
+msgstr "Открыть"
+
+#: inventory/views.py:105
+msgid "Item added."
+msgstr "Вещь добавлена."
+
+#: inventory/views.py:124
+msgid "Changes saved."
+msgstr "Изменения сохранены."
+
+#: inventory/views.py:128
+msgid "Edit item"
+msgstr "Изменить вещь"
+
+#: inventory/views.py:139
+msgid "This item has a loan history and cannot be deleted."
+msgstr "У вещи есть история выдач, поэтому удалить её нельзя."
+
+#: inventory/views.py:141
+msgid "Item deleted."
+msgstr "Вещь удалена."
+
+#: inventory/views.py:186
+msgid "Edit container"
+msgstr "Изменить контейнер"
+
+#: inventory/views.py:198
+msgid "Container and contents moved."
+msgstr "Контейнер и его содержимое перемещены."
+
+#: inventory/views.py:283
+msgid "Enter at least 8 hexadecimal characters from the label code."
+msgstr "Введите не менее 8 шестнадцатеричных символов кода этикетки."
+
+#: inventory/views.py:287
+msgid "The code has no match or multiple matches. Check the code and your workspace access."
+msgstr "Код не найден или неоднозначен. Уточните код и доступ к пространству."
+
+#: inventory/views.py:300
+msgid "Item lent to a member."
+msgstr "Вещь выдана участнику."
+
+#: inventory/views.py:304
+msgid "Lend item"
+msgstr "Выдать вещь"
+
+#: inventory/views.py:313
+msgid "Item marked as returned."
+msgstr "Возврат отмечен."
+
+#: inventory/views.py:327
+msgid "Public listing settings saved."
+msgstr "Настройки публикации сохранены."
+
+#: inventory/views.py:384
+msgid "Go back to the home page or check your access."
+msgstr "Вернитесь на главную страницу или проверьте доступ."
+
+#: inventory/views.py:392
+msgid "Internal server error"
+msgstr "Внутренняя ошибка сервера"
+
+#: inventory/views.py:396
+msgid "Bad request"
+msgstr "Неверный запрос"
+
+#: inventory/views.py:400
+msgid "Access denied"
+msgstr "Доступ запрещён"
+
+#: locations/models.py:12
+msgid "Parent location"
+msgstr "Родительское место"
+
+#: locations/models.py:26
+msgid "Locations cannot form a cycle."
+msgstr "Иерархия мест не может содержать циклы."
+
+#: locations/models.py:29
+msgid "The location hierarchy is too deep."
+msgstr "Слишком глубокая иерархия мест."
+
+#: templates/403_csrf.html:3 templates/403_csrf.html:6
+msgid "Request rejected"
+msgstr "Запрос отклонён"
+
+#: templates/403_csrf.html:7
+msgid "The form could not be verified. Reload the page and try again."
+msgstr "Не удалось проверить форму. Обновите страницу и попробуйте ещё раз."
+
+#: templates/403_csrf.html:8
+msgid "Back to catalog"
+msgstr "Вернуться в каталог"
+
+#: templates/includes/language_switch.html:2
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#: templates/registration/locked_out.html:3
+msgid "Sign-in temporarily unavailable"
+msgstr "Вход временно недоступен"
+
+#: templates/registration/locked_out.html:6
+msgid "Too many sign-in attempts"
+msgstr "Слишком много попыток входа"
+
+#: templates/registration/locked_out.html:7
+msgid "Try again later or contact your administrator."
+msgstr "Попробуйте позже или обратитесь к администратору."
+
+#: templates/registration/locked_out.html:8
+msgid "Back to sign in"
+msgstr "Вернуться к входу"
+
+#: templates/registration/logged_out.html:3
+msgid "You are signed out"
+msgstr "Вы вышли из аккаунта"
+
+#: templates/registration/logged_out.html:3
+msgid "Your catalog is still private."
+msgstr "Ваш каталог остался закрытым для посторонних."
+
+#: templates/registration/logged_out.html:3
+msgid "Sign in again"
+msgstr "Войти снова"
+
+#: templates/registration/login.html:3 templates/registration/login.html:5
+msgid "Sign in"
+msgstr "Войти"
+
+#: templates/registration/login.html:5
+msgid "A place for everything"
+msgstr "Вещи на своём месте"
+
+#: templates/registration/login.html:5
+msgid "You choose who can see your catalog"
+msgstr "Ваш каталог. Ваш круг доступа."
+
+#: templates/registration/login.html:5
+msgid "Find items at home, in your workshop or in a shared collection. Only members of your workspaces can see your data."
+msgstr "Находите вещи дома, в мастерской или в группе. Данные видны только участникам ваших пространств."
+
+#: templates/registration/login.html:5
+msgid "This account does not have access to the requested page."
+msgstr "У этого аккаунта нет доступа к запрошенной странице."
+
+#: templates/registration/login.html:5
+msgid "If you need an account, contact your HomeInventory administrator."
+msgstr "Если у вас ещё нет аккаунта, обратитесь к администратору вашего HomeInventory."
+
+#: workspaces/forms.py:14
+msgid "Existing username"
+msgstr "Имя существующего пользователя"
+
+#: workspaces/forms.py:15 workspaces/models.py:35
+msgid "Role"
+msgstr "Роль"
+
+#: workspaces/forms.py:22
+msgid "No active user has that username."
+msgstr "Активный пользователь с таким именем не найден."
+
+#: workspaces/models.py:9
+msgid "Home"
+msgstr "Дом"
+
+#: workspaces/models.py:10
+msgid "Workshop"
+msgstr "Мастерская"
+
+#: workspaces/models.py:11
+msgid "Community"
+msgstr "Сообщество"
+
+#: workspaces/models.py:14
+msgid "Workspace type"
+msgstr "Тип пространства"
+
+#: workspaces/models.py:16
+msgid "Import key"
+msgstr "Ключ импорта"
+
+#: workspaces/models.py:29
+msgid "Owner"
+msgstr "Владелец"
+
+#: workspaces/models.py:30
+msgid "Editor"
+msgstr "Редактор"
+
+#: workspaces/models.py:31
+msgid "Viewer"
+msgstr "Наблюдатель"
+
+#: workspaces/models.py:34
+msgid "User"
+msgstr "Пользователь"
+
+#: workspaces/models.py:38
+msgid "Membership"
+msgstr "Участие"
+
+#: workspaces/models.py:39
+msgid "Memberships"
+msgstr "Участники пространств"
+
+#: workspaces/models.py:64
+msgid "You cannot move a record to another workspace."
+msgstr "Перенос записи в другое пространство запрещён."
+
+#: workspaces/models.py:70
+msgid "This record belongs to another workspace."
+msgstr "Запись относится к другому пространству."
+
+#: workspaces/templates/workspaces/members.html:3
+msgid "Members"
+msgstr "Участники"
+
+#: workspaces/templates/workspaces/members.html:5
+msgid "Viewers can browse the catalog and download a CSV of all items in the workspace. Editors can also update the catalog and record loans and returns. Owners manage access, publish listings and download an archive with photos."
+msgstr "Наблюдатель видит каталог и может скачать CSV со всеми вещами пространства. Редактор также меняет каталог и отмечает выдачи и возвраты. Владелец управляет доступом, публикует карточки и может скачать архив с фотографиями."
+
+#: workspaces/templates/workspaces/members.html:6
+msgid "Revoke access for this member?"
+msgstr "Отозвать доступ этого участника?"
+
+#: workspaces/templates/workspaces/members.html:6
+msgid "Revoke access"
+msgstr "Отозвать доступ"
+
+#: workspaces/templates/workspaces/members.html:6
+msgid "No members yet."
+msgstr "Участники не назначены."
+
+#: workspaces/templates/workspaces/members.html:7
+msgid "Add a member or change a role"
+msgstr "Добавить участника или изменить роль"
+
+#: workspaces/templates/workspaces/members.html:7
+msgid "Members need an existing account on this HomeInventory installation. Adding a username sends no invitation or email."
+msgstr "Участнику нужен существующий аккаунт в этом HomeInventory. Добавление по имени пользователя не отправляет приглашений или писем."
+
+#: workspaces/templates/workspaces/members.html:7
+msgid "Save access settings"
+msgstr "Сохранить доступ"
+
+#: workspaces/templates/workspaces/workspace_form.html:3
+msgid "New workspace"
+msgstr "Новое пространство"
+
+#: workspaces/templates/workspaces/workspace_form.html:5
+msgid "You will be the only member at first. Superusers on this installation can access all workspaces."
+msgstr "Сначала вы будете единственным участником. Суперпользователи установки имеют доступ ко всем пространствам."
+
+#: workspaces/templates/workspaces/workspace_list.html:5
+msgid "Home, workshop or group"
+msgstr "Дом, мастерская, группа"
+
+#: workspaces/templates/workspaces/workspace_list.html:5
+msgid "Your workspaces"
+msgstr "Ваши пространства"
+
+#: workspaces/templates/workspaces/workspace_list.html:5
+msgid "Each workspace has its own catalog and members."
+msgstr "Каждое пространство — отдельный каталог со своим кругом участников."
+
+#: workspaces/templates/workspaces/workspace_list.html:6
+msgid "Start with one workspace"
+msgstr "Начните с одного пространства"
+
+#: workspaces/templates/workspaces/workspace_list.html:6
+msgid "Give it a name like “Home”, “Workshop” or “Our tools”. Then add items and members."
+msgstr "Назовите его, например, «Дом», «Мастерская» или «Наши инструменты». Затем добавьте вещи и участников."
+
+#: workspaces/views.py:33
+msgid "Workspace created. Add a location or container."
+msgstr "Пространство создано. Добавьте место или контейнер."
+
+#: workspaces/views.py:59
+msgid "You cannot demote the last owner."
+msgstr "Нельзя понизить роль последнего владельца."
+
+#: workspaces/views.py:62
+msgid "Membership updated."
+msgstr "Участие обновлено."
+
+#: workspaces/views.py:81
+msgid "You cannot remove the last owner."
+msgstr "Нельзя удалить последнего владельца."

@@ -1,0 +1,50 @@
+# Russian translations for HomeInventory.
+msgid ""
+msgstr ""
+"Project-Id-Version: HomeInventory\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: inventory/static/inventory/scanner.js:79
+msgid "This code does not match a label on this site. Check the address or enter the label code manually."
+msgstr "Этот код не является этикеткой с этого сайта. Проверьте адрес или введите код этикетки вручную."
+
+#: inventory/static/inventory/scanner.js:86
+msgid "Code recognized. Opening details…"
+msgstr "Код распознан. Открываем карточку…"
+
+#: inventory/static/inventory/scanner.js:94
+msgid "The camera requires HTTPS. You can choose a QR code image or enter the code manually."
+msgstr "Для камеры нужен защищённый адрес HTTPS. Можно загрузить снимок кода или ввести его вручную."
+
+#: inventory/static/inventory/scanner.js:99
+msgid "Allow camera access, then point your camera at the label."
+msgstr "Разрешите доступ к камере, затем наведите её на этикетку."
+
+#: inventory/static/inventory/scanner.js:108
+msgid "Camera is on. Point it at a QR code."
+msgstr "Камера работает. Наведите её на QR-код."
+
+#: inventory/static/inventory/scanner.js:110
+msgid "Could not start the camera. Check your browser permissions or choose a QR code image."
+msgstr "Не удалось включить камеру. Проверьте разрешение браузера или загрузите снимок QR-кода."
+
+#: inventory/static/inventory/scanner.js:120
+msgid "Camera is off."
+msgstr "Камера выключена."
+
+#: inventory/static/inventory/scanner.js:162
+msgid "Choose an image no larger than 10 MB."
+msgstr "Выберите изображение размером не более 10 МБ."
+
+#: inventory/static/inventory/scanner.js:167
+msgid "Reading the QR code from the image…"
+msgstr "Читаем код на изображении…"
+
+#: inventory/static/inventory/scanner.js:172
+msgid "Could not read the QR code. Try a clearer image or enter the code manually."
+msgstr "Не удалось прочитать QR-код. Попробуйте более чёткий снимок или введите код вручную."

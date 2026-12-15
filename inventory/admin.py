@@ -1,9 +1,10 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 from workspaces.admin import WorkspaceScopedAdmin
 from .models import Container, Item, Loan, Movement, PublicListing
 
 
-@admin.action(description='Экспортировать выбранное в CSV', permissions=['view'])
+@admin.action(description=_('Export selected items to CSV'), permissions=['view'])
 def export_to_csv(modeladmin, request, queryset):
     from .csv_export import csv_response
     return csv_response(queryset.select_related('category', 'location', 'container__location'), filename='inventory_export.csv')

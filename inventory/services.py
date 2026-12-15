@@ -3,6 +3,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from workspaces.access import can_edit
 from .models import Container, Item, Loan, Movement
@@ -10,14 +11,14 @@ from .models import Container, Item, Loan, Movement
 
 def _require_editor(actor, workspace):
     if not can_edit(actor, workspace):
-        raise PermissionDenied('Недостаточно прав для изменения пространства.')
+        raise PermissionDenied(_('You do not have permission to edit this workspace.'))
 
 
 def _version_update(model, instance, changes, expected_version):
     expected = instance.version if expected_version is None else expected_version
     changed = model.objects.filter(pk=instance.pk, workspace_id=instance.workspace_id, version=expected).update(version=F('version') + 1, **changes)
     if not changed:
-        raise ValidationError('Запись уже изменена другим участником. Обновите страницу.')
+        raise ValidationError(_('Another member has changed this record. Refresh the page.'))
     instance.refresh_from_db()
     return instance
 
@@ -56,14 +57,14 @@ def checkout_item(item, *, actor, borrower, due_date=None):
     item = Item.objects.select_for_update().get(pk=item.pk)
     _require_editor(actor, item.workspace)
     if Loan.objects.filter(item=item, returned_at__isnull=True).exists():
-        raise ValidationError('Вещь уже выдана. Сначала оформите возврат.')
+        raise ValidationError(_('This item is already on loan. Mark it as returned first.'))
     loan = Loan(workspace=item.workspace, item=item, borrower=borrower, opened_by=actor, due_date=due_date)
     loan.full_clean(validate_unique=False, validate_constraints=False)
     try:
         with transaction.atomic():
             loan.save()
     except IntegrityError as exc:
-        raise ValidationError('Вещь уже выдана другим участником.') from exc
+        raise ValidationError(_('Another member has already lent this item.')) from exc
     return loan
 
 

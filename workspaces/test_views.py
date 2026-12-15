@@ -26,7 +26,7 @@ class WorkspaceViewsTests(TestCase):
 
     def test_membership_form_preselects_viewer(self):
         response = self.client.get(self.members_url)
-        self.assertContains(response, '<option value="viewer" selected>Наблюдатель</option>', html=True)
+        self.assertContains(response, '<option value="viewer" selected>Viewer</option>', html=True)
 
     def test_owner_can_hand_over_management_and_stay_as_editor(self):
         Membership.objects.create(workspace=self.workspace, user=self.new_user, role='owner')

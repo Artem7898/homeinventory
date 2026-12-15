@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'inventory/language.css' %}">
+{% endblock %}
+{% block header %}
+    {{ block.super }}
+    {% if has_permission and not is_popup %}
+        <div class="px-4 mb-4">
+            <div class="container flex mx-auto">{% include "includes/language_switch.html" %}</div>
+        </div>
+    {% endif %}
+{% endblock %}

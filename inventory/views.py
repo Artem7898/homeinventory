@@ -95,7 +95,10 @@ def item_create(request):
     if workspace is None:
         return redirect("workspaces:workspace-create")
     _require_edit(request, workspace)
-    form = ItemForm(request.POST or None, request.FILES or None, workspace=workspace)
+    form = ItemForm(
+        request.POST or None, request.FILES or None, workspace=workspace,
+        initial={"container": request.GET.get("container")},
+    )
     if request.method == "POST" and form.is_valid():
         item = form.save()
         messages.success(request, "Вещь добавлена.")

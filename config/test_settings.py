@@ -1,6 +1,8 @@
 """Deterministic test configuration, with production guards exercised separately."""
 import os
 
+# Only explicit test environment variables may select a database, never a local .env.
+os.environ['PYTHON_DOTENV_DISABLED'] = '1'
 os.environ['DEBUG'] = 'True'
 os.environ.setdefault('PUBLIC_BASE_URL', 'http://localhost:8000')
 from .settings import *  # noqa: F403,E402

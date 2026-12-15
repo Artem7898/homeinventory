@@ -25,5 +25,5 @@ RUN DEBUG=True python manage.py collectstatic --noinput
 USER app
 ENV MEDIA_ROOT=/data/media SQLITE_PATH=/data/db.sqlite3
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)" || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD ["python", "scripts/healthcheck.py"]
 CMD ["/app/scripts/entrypoint.sh"]

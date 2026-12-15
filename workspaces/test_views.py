@@ -24,6 +24,18 @@ class WorkspaceViewsTests(TestCase):
         self.assertEqual(list(workspace.memberships.values_list('user_id', 'role')), [(self.owner.pk, 'owner')])
         self.assertEqual(self.client.session['workspace_id'], workspace.pk)
 
+    def test_membership_form_preselects_viewer(self):
+        response = self.client.get(self.members_url)
+        self.assertContains(response, '<option value="viewer" selected>Наблюдатель</option>', html=True)
+
+    def test_owner_can_hand_over_management_and_stay_as_editor(self):
+        Membership.objects.create(workspace=self.workspace, user=self.new_user, role='owner')
+        response = self.client.post(self.members_url, {'username': 'owner', 'role': 'editor'})
+        self.assertRedirects(response, reverse('workspaces:workspace-list'))
+        self.owner_member.refresh_from_db()
+        self.assertEqual(self.owner_member.role, 'editor')
+        self.assertEqual(self.client.get(self.members_url).status_code, 403)
+
     def test_owner_adds_existing_user_and_updates_role(self):
         self.assertEqual(self.client.post(self.members_url, {'username': 'new', 'role': 'editor'}).status_code, 302)
         self.assertEqual(Membership.objects.get(workspace=self.workspace, user=self.new_user).role, 'editor')

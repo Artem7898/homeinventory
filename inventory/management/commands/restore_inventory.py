@@ -6,9 +6,13 @@ import sqlite3
 import stat
 import tempfile
 import zipfile
+import zlib
+from contextlib import closing
 from pathlib import Path, PurePosixPath
 
 from django.core.management.base import BaseCommand, CommandError
+
+from ..backup import BACKUP_KIND, MAX_MANIFEST_BYTES, MAX_MEMBERS
 
 
 class Command(BaseCommand):
@@ -27,10 +31,10 @@ class Command(BaseCommand):
             raise CommandError("Пути базы и media должны быть новыми и отсутствовать; перезапись запрещена.")
         if db.is_relative_to(media) or media.is_relative_to(db):
             raise CommandError("Пути базы и media не должны пересекаться.")
-        db.parent.mkdir(parents=True, exist_ok=True)
-        media.parent.mkdir(parents=True, exist_ok=True)
         created_db = created_media = False
         try:
+            db.parent.mkdir(parents=True, exist_ok=True)
+            media.parent.mkdir(parents=True, exist_ok=True)
             with (
                 zipfile.ZipFile(options["archive"]) as zf,
                 tempfile.TemporaryDirectory(dir=db.parent) as dbtemp,
@@ -40,7 +44,7 @@ class Command(BaseCommand):
                 names = [x.filename for x in infos]
                 if (
                     len(names) != len(set(names))
-                    or len(names) > 100000
+                    or len(names) > MAX_MEMBERS
                     or sum(x.file_size for x in infos) > options["max_bytes"]
                 ):
                     raise CommandError("Недопустимый размер или повторяющиеся файлы.")
@@ -58,15 +62,12 @@ class Command(BaseCommand):
                         not info.filename.startswith("media/") or path.parts == ("media",)
                     ):
                         raise CommandError("Неизвестный файл в backup.")
-                if zf.getinfo("backup.json").file_size > 8 * 1024 * 1024:
+                if zf.getinfo("backup.json").file_size > MAX_MANIFEST_BYTES:
                     raise CommandError("Manifest слишком велик.")
                 manifest = json.loads(zf.read("backup.json"))
                 if not isinstance(manifest, dict):
                     raise CommandError("Manifest должен быть объектом.")
-                if (
-                    manifest.get("schema_version") != 1
-                    or manifest.get("kind") != "homeinventory-sqlite-backup"
-                ):
+                if manifest.get("schema_version") != 1 or manifest.get("kind") != BACKUP_KIND:
                     raise CommandError("Неизвестный формат backup.")
                 files = manifest["files"]
                 if not isinstance(files, dict) or any(
@@ -98,14 +99,14 @@ class Command(BaseCommand):
                             output.write(chunk)
                     if size != details["size"] or digest.hexdigest() != details["sha256"]:
                         raise CommandError("Контрольная сумма или размер не совпадают.")
-                with sqlite3.connect(staged_db) as connection:
+                with closing(sqlite3.connect(staged_db)) as connection:
                     if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                         raise CommandError("SQLite integrity_check не пройден.")
                 # Exclusive creation, even if a destination appeared since validation.
-                with db.open("xb") as output, staged_db.open("rb") as source:
-                    created_db = True
+                fd = os.open(db, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                created_db = True
+                with os.fdopen(fd, "wb") as output, staged_db.open("rb") as source:
                     shutil.copyfileobj(source, output)
-                os.chmod(db, 0o600)
                 media.mkdir(mode=0o700)
                 created_media = True
                 for path in staged_media.iterdir():
@@ -119,6 +120,8 @@ class Command(BaseCommand):
             OSError,
             sqlite3.Error,
             zipfile.BadZipFile,
+            zlib.error,
+            RuntimeError,
             KeyError,
             ValueError,
             TypeError,

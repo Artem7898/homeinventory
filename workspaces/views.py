@@ -58,6 +58,8 @@ def members(request, pk):
             else:
                 Membership.objects.update_or_create(workspace=workspace, user=form.user, defaults={'role': form.cleaned_data['role']})
                 messages.success(request, 'Участие обновлено.')
+                if form.user == request.user and not can_manage(request.user, workspace):
+                    return redirect('workspaces:workspace-list')
                 return redirect('workspaces:members', pk=workspace.pk)
     return render(request, 'workspaces/members.html', {**_context(request, workspace), 'members': Membership.objects.filter(workspace=workspace).select_related('user'), 'membership_form': form}, status=400 if request.method == 'POST' else 200)
 

@@ -11,9 +11,13 @@ cleanup() {
 trap cleanup EXIT INT TERM
 docker volume create "$volume" >/dev/null
 docker run --rm --volume "$volume:/data" --env DEBUG=True "$image" python manage.py migrate --noinput
-docker run --detach --name "$container" --volume "$volume:/data" --env DEBUG=True "$image" >/dev/null
+SECRET_KEY=$(docker run --rm "$image" python -c "import secrets; print(secrets.token_urlsafe(64))")
+export SECRET_KEY
+docker run --detach --name "$container" --volume "$volume:/data" \
+    --env DEBUG=False --env SECRET_KEY --env PUBLIC_BASE_URL=https://inventory.example.org \
+    --env PORT=9000 "$image" >/dev/null
 attempt=0
-until docker exec "$container" python -c "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=2).status == 200" 2>/dev/null; do
+until docker exec "$container" python scripts/healthcheck.py 2>/dev/null; do
     attempt=$((attempt + 1))
     if [ "$attempt" -ge 30 ]; then docker logs "$container"; exit 1; fi
     sleep 1

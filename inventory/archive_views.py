@@ -7,23 +7,27 @@ import uuid
 from pathlib import Path
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.defaultfilters import filesizeformat
 from django.views.decorators.http import require_http_methods
 from workspaces.access import can_manage, accessible_workspaces
 
-from .archive import MAX_UPLOAD, export_workspace, import_workspace, inspect_archive
+from .archive import check_archive_size, export_workspace, import_workspace, inspect_archive
 
 
 class ArchiveForm(forms.Form):
-    archive = forms.FileField(
-        label="ZIP-архив каталога",
-        help_text="До 25 МБ. Данные будут добавлены в новое приватное пространство.",
-    )
+    archive = forms.FileField(label="ZIP-архив каталога")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        maximum = filesizeformat(settings.ARCHIVE_MAX_BYTES)
+        self.fields["archive"].help_text = f"ZIP до {maximum}. Подтвердите импорт в течение 10 минут."
 
 
 def staging_directory():
@@ -94,9 +98,8 @@ def import_archive(request):
                 return redirect("inventory:item-list")
             if form.is_valid():
                 upload = form.cleaned_data["archive"]
-                if upload.size > MAX_UPLOAD:
-                    raise ValidationError("Архив больше 25 МБ.")
-                data = upload.read(MAX_UPLOAD + 1)
+                check_archive_size(upload.size)
+                data = upload.read(settings.ARCHIVE_MAX_BYTES + 1)
                 manifest, _ = inspect_archive(data)
                 if not request.session.session_key:
                     request.session.save()

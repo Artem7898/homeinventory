@@ -6,6 +6,16 @@ Each private workspace has members, storage locations, containers and items. Own
 
 The application includes item forms, photos, search, QR labels, movement history, loans and catalogue import and export. It is not an accounting system or an insurance valuation service. AI, complete offline synchronisation and automated notifications remain conditional roadmap items.
 
+## Video guide · Your first catalog
+
+[![Download the HomeInventory tutorial with English and Russian narration, 6 minutes 38 seconds](docs/tutorial/cover.jpg)](docs/tutorial/homeinventory.mp4?raw=true)
+
+[**Download MP4**](docs/tutorial/homeinventory.mp4?raw=true) · [Chapters and transcripts](docs/tutorial/README.md) · [Download the browser player](docs/tutorial/player.html?raw=true)
+
+Build a family photography kit, find a camera by QR code, record a loan and return, publish a separate listing and transfer the catalogue with photos. The recording shows the Russian interface with English step titles and a pointer highlighting each control.
+
+English audio plays by default. In VLC, use **Audio → Audio Track** to switch to Russian. In a browser, download both files, open `player.html`, choose `homeinventory.mp4` and select **English** or **Русский**. Both languages have captions.
+
 ## Access and data transfer
 
 Viewers can read the catalogue and download a CSV of **all items in the active workspace**, even when filters are applied. Editors can also update the catalogue and record loans and returns. Owners additionally manage membership, publication and ZIP exports. Superusers have access to all workspaces.

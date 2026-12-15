@@ -6,6 +6,12 @@ El catálogo se organiza en espacios privados con participantes, lugares, conten
 
 Incluye formularios, fotografías, búsqueda, etiquetas QR, historial de movimientos, préstamos e importación y exportación de catálogos. No es un sistema contable ni de tasación de seguros. La IA, la sincronización completa sin conexión y las notificaciones automáticas siguen como propuestas condicionadas a necesidades comprobadas.
 
+## Videotutorial · Tu primer catálogo
+
+[Descargar el vídeo en MP4](docs/tutorial/homeinventory.mp4?raw=true) · [Capítulos y transcripciones](docs/tutorial/README.md) · [Descargar el reproductor](docs/tutorial/player.html?raw=true)
+
+El vídeo dura 6 minutos y 38 segundos. Muestra la interfaz en ruso y ofrece audio y subtítulos en inglés y ruso. Para cambiar de idioma, descarga ambos archivos, abre `player.html`, selecciona `homeinventory.mp4` y elige **English** o **Русский**.
+
 ## Acceso y traslado del catálogo
 
 El observador puede consultar el catálogo y descargar un CSV con **todos los objetos del espacio activo**, incluso si se han aplicado filtros. El editor también puede modificar el catálogo y registrar préstamos y devoluciones. El propietario gestiona además los participantes, las publicaciones y la exportación en ZIP. Los superusuarios tienen acceso a todos los espacios.

@@ -1,12 +1,20 @@
 # HomeInventory
 
-HomeInventory ayuda a familias, talleres y pequeños grupos a saber qué objetos tienen, dónde están y quién los tiene prestados. Utiliza Django 5.2 LTS y Python 3.14.
+HomeInventory ayuda a familias, talleres y pequeños grupos a saber qué objetos tienen, dónde están y quién los tiene prestados.
 
-El catálogo se organiza en espacios privados con participantes, lugares, contenedores y objetos. Los roles de propietario, editor y observador limitan el acceso. Compartir públicamente un objeto es una acción explícita: su título y descripción públicos son independientes del catálogo privado.
+El catálogo se organiza en espacios privados con participantes, lugares, contenedores y objetos. El propietario puede compartir una ficha pública mediante un enlace y retirarla en cualquier momento. Solo se muestran el título y la descripción que el propietario introduce para esa ficha. Las etiquetas QR siguen requiriendo iniciar sesión y tener acceso al espacio.
 
-Incluye formularios, fotografías, búsqueda, etiquetas QR, historial de movimientos, préstamos e importación y exportación de espacios. No es un sistema contable ni de tasación de seguros. La IA, la sincronización completa sin conexión y las notificaciones automáticas siguen como propuestas condicionadas a necesidades comprobadas.
+Incluye formularios, fotografías, búsqueda, etiquetas QR, historial de movimientos, préstamos e importación y exportación de catálogos. No es un sistema contable ni de tasación de seguros. La IA, la sincronización completa sin conexión y las notificaciones automáticas siguen como propuestas condicionadas a necesidades comprobadas.
+
+## Acceso y traslado del catálogo
+
+El observador puede consultar el catálogo y descargar un CSV con **todos los objetos del espacio activo**, incluso si se han aplicado filtros. El editor también puede modificar el catálogo y registrar préstamos y devoluciones. El propietario gestiona además los participantes, las publicaciones y la exportación en ZIP. Los superusuarios tienen acceso a todos los espacios.
+
+La primera importación de un ZIP crea un espacio privado nuevo con el catálogo y las fotos. No se transfieren las cuentas, los roles, los préstamos, el historial de movimientos ni las fichas públicas. Imprime etiquetas nuevas para los objetos y contenedores importados. Mantén la confidencialidad de ambas exportaciones. Para restaurar la instalación completa, guarda una copia de seguridad conjunta de la base de datos y los archivos multimedia.
 
 ## Desarrollo
+
+El ejemplo usa Python 3.14. [requirements.txt](requirements.txt) fija las versiones de Django y de las demás dependencias. SQLite es la base de datos predeterminada. La lista común incluye `psycopg2`. Para compilarlo a partir del código fuente se necesitan un compilador de C, los archivos de cabecera de Python y PostgreSQL y la utilidad `pg_config`, incluso si usas SQLite.
 
 ```bash
 git clone https://github.com/Artem7898/homeinventory.git
@@ -17,7 +25,7 @@ python -m pip install --require-hashes -r requirements.txt
 cp .env.example .env
 ```
 
-Activa `DEBUG=True` para desarrollo local. `PUBLIC_BASE_URL` debe ser una dirección accesible desde los dispositivos que escanean las etiquetas. En un teléfono, `localhost` significa el propio teléfono; la cámara normalmente necesita HTTPS.
+El archivo de ejemplo ya incluye `DEBUG=True` para el desarrollo local.
 
 ```bash
 python manage.py migrate
@@ -26,7 +34,9 @@ python manage.py collectstatic --noinput
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Inicia sesión y crea un espacio. No hay registro público: un administrador crea las cuentas y el propietario del espacio asigna los roles. SQLite permite una instalación personal; PostgreSQL necesita sus bibliotecas de desarrollo para instalar el controlador.
+Abre [http://localhost:8000](http://localhost:8000), inicia sesión y crea un espacio. No hay registro público. Un administrador crea las cuentas y el propietario del espacio asigna los roles. Usa una cuenta normal para las tareas diarias.
+
+El escáner integrado acepta enlaces del mismo origen que la página abierta. Usa el protocolo, el dominio y el puerto configurados en `PUBLIC_BASE_URL`. El servidor local del ejemplo solo está disponible en este equipo. Para usar la cámara de un teléfono, elige un despliegue HTTPS accesible desde ese dispositivo y configura su dirección antes de imprimir las etiquetas.
 
 ```bash
 python manage.py test --settings=config.test_settings

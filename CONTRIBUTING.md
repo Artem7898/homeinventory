@@ -10,7 +10,7 @@
 
 ## Настройка
 
-Следуйте [README.md](README.md). Runtime-зависимости установлены из `requirements.txt` с хэшами. Меняйте исходный список зависимостей и пересобирайте lock-файл; не удаляйте проверки TLS, подписи или ожидаемые хэши, чтобы пройти установку.
+Следуйте [README.md](README.md). Для разработки установите `python -m pip install --require-hashes -r requirements-dev.txt`. При изменении рабочих зависимостей меняйте `requirements.in` и пересобирайте оба файла по командам в их заголовках. Сохраняйте проверки TLS, подписей и хэшей.
 
 Перед изменениями схемы сохраните копию данных. Миграции должны сохранять старые вещи и файлы и не назначать доступ произвольному пользователю.
 
@@ -23,10 +23,10 @@ python manage.py test --settings=config.test_settings
 python manage.py makemigrations --check --dry-run --settings=config.test_settings
 ```
 
-Production-настройки проверяются отдельно с корректными переменными окружения:
+Тестовые настройки игнорируют `.env`. Для PostgreSQL явно передайте `DATABASE_URL` отдельного тестового сервера через окружение. Production-настройки проверьте отдельно с корректными переменными окружения и `DEBUG=False`.
 
 ```bash
-python manage.py check --deploy
+python manage.py check --deploy --fail-level WARNING
 python manage.py collectstatic --noinput
 ```
 

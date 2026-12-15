@@ -7,7 +7,12 @@
     <section class="panel">
         {% if item.photo %}<img class="detail-photo" src="{{ item.photo.url }}" alt="{{ item.name }}" width="640" height="480">{% endif %}
         {% if item.description %}<p class="description">{{ item.description|linebreaksbr }}</p>{% endif %}
-        <dl class="metadata"><dt>Место</dt><dd>{% if item.container %}{{ item.container.location|default:'Не выбрано' }} → <a href="{% url 'inventory:container-detail' item.container.pk %}">{{ item.container.name }}</a>{% else %}{{ item.location|default:'Не выбрано' }}{% endif %}</dd><dt>Категория</dt><dd>{{ item.category|default:'Без категории' }}</dd><dt>Дата покупки</dt><dd>{{ item.purchase_date|default:'Не указана' }}</dd><dt>Стоимость</dt><dd>{% if item.price is not None %}{{ item.price }} ₽{% else %}Не указана{% endif %}</dd></dl>
+        <dl class="metadata">
+            <dt>Место</dt><dd>{{ item.effective_location.path|default:'Не выбрано' }}{% if item.container %} → <a href="{% url 'inventory:container-detail' item.container.pk %}">{{ item.container.name }}</a>{% endif %}</dd>
+            <dt>Категория</dt><dd>{{ item.category|default:'Без категории' }}</dd>
+            <dt>Дата покупки</dt><dd>{{ item.purchase_date|default:'Не указана' }}</dd>
+            <dt>Стоимость</dt><dd>{% if item.price is not None %}{{ item.price }} ₽{% else %}Не указана{% endif %}</dd>
+        </dl>
     </section>
     <section class="panel qr-panel"><h2>Этикетка вещи</h2><img class="qr-image" src="{% url 'inventory:item-qr' item.pk %}" alt="QR-код вещи {{ item.name }}" width="220" height="220"><p class="label-code">{{ item.label_id|stringformat:'s'|slice:':8' }}</p><p class="muted">Код открывает эту карточку. Доступ остаётся только у участников пространства.</p><a href="{% url 'inventory:item-qr' item.pk %}" download="item-{{ item.pk }}.png" class="button button-secondary">Скачать QR</a><a href="{% url 'inventory:labels' %}" class="text-link">Печатные этикетки</a></section>
 </div>

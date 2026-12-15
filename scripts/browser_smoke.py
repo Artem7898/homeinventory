@@ -100,9 +100,15 @@ def main():
                     space = database_thread.submit(
                         lambda: Workspace.objects.get(memberships__user=owner)
                     ).result()
-                    database_thread.submit(
-                        lambda: Membership.objects.create(workspace=space, user=viewer, role="viewer")
+                    page.get_by_role("link", name="Участники и доступ").click()
+                    assert page.locator("[name=role]").input_value() == Membership.Role.VIEWER
+                    page.locator("[name=username]").fill(viewer.username)
+                    page.get_by_role("button", name="Сохранить доступ").click()
+                    page.get_by_text(viewer.username, exact=True).wait_for()
+                    membership = database_thread.submit(
+                        lambda: Membership.objects.get(workspace=space, user=viewer)
                     ).result()
+                    assert membership.role == Membership.Role.VIEWER
                     page.goto(origin + "/locations/add/")
                     page.locator("[name=name]").fill("Кладовка")
                     page.locator("main form button[type=submit]").first.click()
@@ -116,10 +122,11 @@ def main():
                     page.locator("main form button[type=submit]").first.click()
                     page.wait_for_url("**/containers/*/")
                     box = database_thread.submit(lambda: Container.objects.get(workspace=space)).result()
-                    page.goto(origin + "/item/add/")
+                    page.get_by_role("link", name="Добавить вещь").click()
+                    assert page.locator("[name=container]").input_value() == str(box.pk)
                     page.locator("[name=name]").fill("Паспорт")
                     page.locator("[name=description]").fill("Частная заметка")
-                    page.locator("[name=container]").select_option(str(box.pk))
+                    page.locator("[name=purchase_date]").fill("2026-01-02")
                     page.locator("[name=price]").fill("0")
                     page.locator("[name=photo]").set_input_files(photo)
                     page.locator("main form button[type=submit]").first.click()
@@ -127,6 +134,8 @@ def main():
                     item = database_thread.submit(lambda: Item.objects.get(workspace=space)).result()
                     assert page.locator("h1").inner_text() == "Паспорт"
                     assert page.locator(".detail-photo").evaluate("(img)=>img.complete && img.naturalWidth>0")
+                    page.get_by_role("link", name="Изменить", exact=True).click()
+                    assert page.locator("[name=purchase_date]").input_value() == "2026-01-02"
                     page.goto(origin + "/search/?q=паспорт")
                     assert page.locator(".item-card").count() == 1
                     assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
@@ -162,10 +171,24 @@ def main():
                     assert outsider_page.request.get(origin + f"/item/{item.pk}/").status == 404
                     assert outsider_page.request.get(origin + item.photo.url).status == 404
                     outsider.close()
+                    page.goto(origin + "/")
+                    archive = temp / "catalog.zip"
+                    with page.expect_download() as download:
+                        page.get_by_role("link", name="Архив каталога").click()
+                    download.value.save_as(archive)
+                    page.get_by_role("link", name="Импорт каталога").click()
+                    page.locator("[name=archive]").set_input_files(archive)
+                    page.get_by_role("button", name="Проверить архив").click()
+                    page.get_by_role("button", name="Подтвердить импорт").click()
+                    page.wait_for_url(origin + "/")
+                    assert page.locator(".item-card").count() == 1
+                    assert database_thread.submit(lambda: Workspace.objects.count()).result() == 2
                     assert not errors, errors
                     browser.close()
                 print(
-                    "PASS browser: login, space/location/container creation, photo upload, Unicode search, private media, QR PNG file decode, label print page, tenant isolation, mobile overflow and scanner URL validation."
+                    "PASS browser: login, workspace, viewer role, locations, container selection, purchase date, "
+                    "photo upload, Unicode search, private media, QR PNG file decode, label print page, "
+                    "tenant isolation, mobile overflow, scanner URL validation and ZIP transfer."
                 )
             finally:
                 server.terminate()

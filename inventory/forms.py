@@ -58,7 +58,11 @@ class ItemForm(WorkspaceModelForm):
     class Meta:
         model = Item
         fields = ["name", "description", "photo", "category", "location", "container", "purchase_date", "price"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 3}), "purchase_date": forms.DateInput(attrs={"type": "date"}), "photo": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp", "capture": "environment"})}
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "purchase_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "photo": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp", "capture": "environment"}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

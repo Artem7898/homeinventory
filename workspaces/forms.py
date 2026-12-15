@@ -11,7 +11,7 @@ class WorkspaceForm(forms.ModelForm):
 
 class MembershipForm(forms.Form):
     username = forms.CharField(label='Имя существующего пользователя', max_length=150)
-    role = forms.ChoiceField(label='Роль', choices=Membership.Role.choices)
+    role = forms.ChoiceField(label='Роль', choices=Membership.Role.choices, initial=Membership.Role.VIEWER)
 
     def clean_username(self):
         value = self.cleaned_data['username']

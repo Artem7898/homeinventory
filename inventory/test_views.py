@@ -1,5 +1,6 @@
 import io
 import tempfile
+from datetime import date
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -96,6 +97,41 @@ class PrivateViewsTests(TestCase):
                 self.assertEqual(self.client.post(route, self.item_data()).status_code, 403)
         self.assertTrue(Item.objects.filter(pk=self.item.pk).exists())
 
+    def test_editor_can_find_catalog_creation_links(self):
+        self.login(self.editor)
+        response = self.client.get('/')
+        for route in ['inventory:location-create', 'inventory:category-create']:
+            self.assertContains(response, f'href="{reverse(route)}"')
+        self.assertNotContains(response, reverse('archives:export', args=[self.workspace.pk]))
+
+    def test_add_from_container_preselects_box_and_respects_changed_selection(self):
+        self.login(self.editor)
+        url = reverse('inventory:item-create', query={'container': self.box.pk})
+        self.assertContains(self.client.get(self.box.get_absolute_url()), f'href="{url}"')
+        response = self.client.get(url)
+        self.assertContains(response, f'<option value="{self.box.pk}" selected>Box</option>', html=True)
+        self.assertEqual(self.client.post(url, self.item_data()).status_code, 302)
+        saved = Item.objects.get(name='Updated')
+        self.assertIsNone(saved.container)
+        self.assertEqual(saved.location, self.location)
+
+    def test_purchase_date_is_rendered_in_html_input_format(self):
+        self.login(self.editor)
+        self.item.purchase_date = date(2025, 7, 24)
+        self.item.save()
+        response = self.client.get(reverse('inventory:item-edit', args=[self.item.pk]))
+        self.assertContains(response, 'name="purchase_date" value="2025-07-24"')
+
+    def test_detail_pages_show_location_hierarchy_with_and_without_box(self):
+        self.login(self.viewer)
+        parent = Location.objects.create(workspace=self.workspace, name='Workshop')
+        self.location.parent = parent
+        self.location.save()
+        boxed = Item.objects.create(workspace=self.workspace, name='Tool', container=self.box)
+        for obj in (self.item, self.box, boxed):
+            with self.subTest(obj=obj):
+                self.assertContains(self.client.get(obj.get_absolute_url()), 'Workshop → Garage')
+
     def test_cross_workspace_foreign_key_is_rejected(self):
         self.login(self.editor)
         response = self.client.post(reverse('inventory:item-create'), self.item_data(location=self.other_location.pk))
@@ -172,6 +208,7 @@ class PrivateViewsTests(TestCase):
         self.item.refresh_from_db()
         self.assertEqual(self.item.name, 'First')
         self.assertGreater(self.item.version, 0)
+        self.assertFalse(self.item.movements.exists())
 
     def test_container_edit_requires_current_version(self):
         self.login(self.editor)
@@ -183,6 +220,19 @@ class PrivateViewsTests(TestCase):
         self.assertEqual(self.client.post(url, {'name': 'Stale box', 'location': self.location.pk, 'expected_version': self.box.version}).status_code, 400)
         self.box.refresh_from_db()
         self.assertEqual(self.box.name, 'Updated box')
+        self.assertFalse(self.box.movements.exists())
+
+    def test_putting_item_in_box_at_same_location_is_a_movement(self):
+        self.login(self.editor)
+        url = reverse('inventory:item-edit', args=[self.item.pk])
+        data = self.item_data(location='', container=self.box.pk)
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertEqual(self.item.movements.count(), 1)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.container, self.box)
+        data.update(name='Renamed', expected_version=self.item.version)
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertEqual(self.item.movements.count(), 1)
 
     def test_container_move_updates_content_location_and_history(self):
         self.login(self.editor)
@@ -267,6 +317,23 @@ class PrivateViewsTests(TestCase):
         self.assertEqual(self.client.post(return_url).status_code, 302)
         loan.refresh_from_db()
         self.assertIsNotNone(loan.returned_at)
+
+    def test_loan_return_after_borrower_leaves_workspace(self):
+        self.login()
+        checkout = reverse('inventory:loan-checkout', args=[self.item.pk])
+        self.assertEqual(self.client.post(checkout, {'borrower': self.viewer.pk}).status_code, 302)
+        loan = Loan.objects.get(item=self.item)
+        member = Membership.objects.get(workspace=self.workspace, user=self.viewer)
+        remove = reverse('workspaces:member-remove', args=[self.workspace.pk, member.pk])
+        self.assertEqual(self.client.post(remove).status_code, 302)
+        self.login(self.editor)
+        return_url = reverse('inventory:loan-return', args=[loan.pk])
+        self.assertRedirects(self.client.post(return_url), self.item.get_absolute_url())
+        loan.refresh_from_db()
+        self.assertIsNotNone(loan.returned_at)
+        self.assertEqual(loan.borrower, self.viewer)
+        self.assertEqual(self.client.post(checkout, {'borrower': self.viewer.pk}).status_code, 400)
+        self.assertEqual(self.client.post(checkout, {'borrower': self.owner.pk}).status_code, 302)
 
     def test_csrf_and_post_only_mutations(self):
         self.login()
